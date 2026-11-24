@@ -2,6 +2,7 @@
     import AiFloating from "./ai/components/floating/AiFloating.svelte"
     import { customActionActivation } from "./components/actions/actions"
     import DrawTabs from "./components/draw/DrawTabs.svelte"
+    import DrawerSearch from "./components/drawer/DrawerSearch.svelte"
     import Navigation from "./components/edit/Navigation.svelte"
     import LazyLoad from "./components/helpers/LazyLoad.svelte"
     import ProfileChangerMenu from "./components/main/ProfileChangerMenu.svelte"
@@ -11,11 +12,12 @@
     import SettingsTabs from "./components/settings/SettingsTabs.svelte"
     import Projects from "./components/show/Projects.svelte"
     import Show from "./components/show/Show.svelte"
+    import { wasScrollActivation } from "./components/show/projectList/projectList"
     import ShowTools from "./components/show/ShowTools.svelte"
     import StageLayouts from "./components/stage/StageLayouts.svelte"
     import Resizeable from "./components/system/Resizeable.svelte"
     import Timeline from "./components/timeline/Timeline.svelte"
-    import { activeEdit, activePage, activeProfile, activeProject, activeShow, activeStage, ai, currentWindow, editMode, focusMode, loaded, os, projectView, resized, showChangeProfileMenu, showsCache, special } from "./stores"
+    import { activeEdit, activePage, activeProfile, activeProject, activeShow, activeStage, ai, currentWindow, editMode, loaded, os, projectView, resized, showChangeProfileMenu, showsCache, special } from "./stores"
     import { DEFAULT_WIDTH } from "./utils/common"
 
     $: page = $activePage
@@ -25,6 +27,11 @@
     $: if ($activeShow?.id !== previousId) showOpened()
     function showOpened() {
         if (!$activeShow?.id || $activeShow?.type !== "show") return
+        // scrolling through the project list should not count as opening a show
+        if (wasScrollActivation()) {
+            previousId = $activeShow.id
+            return
+        }
 
         // allow show to actually open before triggering
         setTimeout(() => customActionActivation("show_opened"), 50)
@@ -33,9 +40,7 @@
 </script>
 
 <div class="column">
-    {#if !$focusMode}
-        <Top {isWindows} />
-    {/if}
+    <Top {isWindows} />
     <div class="row">
         <Resizeable id="leftPanel">
             <div class="left">
@@ -52,16 +57,17 @@
                 {:else if page === "settings"}
                     <SettingsTabs />
                 {/if}
+
+                <!-- library search (results open in the drawer) -->
+                {#if page === "show" || page === "edit"}
+                    <DrawerSearch />
+                {/if}
             </div>
         </Resizeable>
 
         <div class="center">
             {#if page === "show"}
-                {#if $focusMode}
-                    <LazyLoad component={() => import("./components/show/focus/FocusMode.svelte")} show={$focusMode} />
-                {:else}
-                    <Show />
-                {/if}
+                <Show />
             {:else if page === "edit"}
                 <LazyLoad component={() => import("./components/edit/Editor.svelte")} show={page === "edit"} />
             {:else if page === "draw"}
@@ -77,7 +83,7 @@
             <div class="right" class:row={width > DEFAULT_WIDTH * 1.8}>
                 <Preview />
                 {#if page === "show"}
-                    {#if $activeShow && ($activeShow.type === "show" || $activeShow.type === undefined) && !$focusMode}
+                    {#if $activeShow && ($activeShow.type === "show" || $activeShow.type === undefined)}
                         <ShowTools />
                     {/if}
                 {:else if page === "edit"}
@@ -90,10 +96,10 @@
                     {:else if $activeEdit.type === "scene"}
                         <LazyLoad component={() => import("./components/edit/SceneTools.svelte")} show={$activeEdit.type === "scene"} />
                     {:else if $activeEdit.type === "overlay" || $activeEdit.type === "template" || $showsCache[$activeShow?.id || ""]}
-                        {#if $focusMode || (($activeEdit.type || "show") === "show" && $editMode !== "default")}
+                        {#if ($activeEdit.type || "show") === "show" && $editMode !== "default"}
                             <!-- show nothing -->
                         {:else}
-                            <LazyLoad component={() => import("./components/edit/EditTools.svelte")} show={!$focusMode} />
+                            <LazyLoad component={() => import("./components/edit/EditTools.svelte")} show={true} />
                         {/if}
                     {/if}
                 {:else if page === "draw"}

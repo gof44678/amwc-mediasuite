@@ -53,7 +53,6 @@ export function template(strings: Dictionary): any {
         label: strings.titlebar?.view || "View",
         submenu: [
             ...(isProd ? [] : [{ role: "reload" }, { role: "toggleDevTools" }, { type: "separator" }]),
-            { label: strings.actions?.focus_mode || "Toggle Focus mode", click: () => mc("focus_mode") }, // , accelerator: "CmdOrCtrl+Shift+F"
             ...(isMac ? [] : [{ label: strings.actions?.fullscreen || "Toggle Fullscreen", role: "togglefullscreen" }])
             // { label: lang.actions?.resetZoom || "Reset Zoom", role: "resetZoom" },
             // { label: lang.actions?.zoomIn || "Zoom In", role: "zoomIn" },
@@ -73,5 +72,6 @@ export function template(strings: Dictionary): any {
     }
 
     // as Array<(Electron.MenuItemConstructorOptions) | (Electron.MenuItem)>
-    return [...(isMac ? [appMenu] : []), fileMenu, editMenu, viewMenu, helpMenu]
+    // the View menu can be empty (macOS production build), so only include it when it has items
+    return [...(isMac ? [appMenu] : []), fileMenu, editMenu, ...(viewMenu.submenu.length ? [viewMenu] : []), helpMenu]
 }

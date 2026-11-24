@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { ClickEvent } from "../../../types/Main"
-    import { activeEdit, activePage, activeShow, editHistory, editMode, effects, focusMode, labelsDisabled, overlays, refreshEditSlide, scenes, shows, templates } from "../../stores"
+    import { activeEdit, activeShow, editHistory, editMode, effects, labelsDisabled, overlays, refreshEditSlide, scenes, shows, templates } from "../../stores"
     import { getAccess } from "../../utils/profile"
     import Icon from "../helpers/Icon.svelte"
     import T from "../helpers/T.svelte"
@@ -10,7 +10,6 @@
     import { getLayoutRef } from "../helpers/show"
     import { _show } from "../helpers/shows"
     import FloatingInputs from "../input/FloatingInputs.svelte"
-    import Button from "../inputs/Button.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import Center from "../system/Center.svelte"
     import Slides from "./Slides.svelte"
@@ -98,7 +97,7 @@
         if (e.ctrlKey || e.metaKey) return
         if (e.target?.closest?.(".edit") || document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA") return
 
-        const showRecent = !($focusMode && currentShowId) && ($activeEdit.id || ((!currentShowId || !$shows[currentShowId]) && $editHistory.length) || $editMode === "text_edit")
+        const showRecent = !!($activeEdit.id || ((!currentShowId || !$shows[currentShowId]) && $editHistory.length) || $editMode === "text_edit")
         if (!showRecent || clonedHistory.length === 0) return
 
         if (e.key === "ArrowDown") {
@@ -118,8 +117,7 @@
         activeEdit.set(edited.edit)
         if (edited.edit?.type !== "audio") refreshEditSlide.set(true)
         if (edited.show) {
-            if ($focusMode) activeEdit.set({ items: [], slide: edited.show.index, type: "show", showId: edited.show.id })
-            else activeShow.set(edited.show)
+            activeShow.set(edited.show)
         }
     }
 
@@ -129,16 +127,7 @@
 
 <svelte:window on:keydown={handleKeyDown} />
 
-{#if $focusMode}
-    <Button on:click={() => activePage.set("show")} center dark>
-        <Icon id="back" right />
-        <T id="actions.back" />
-    </Button>
-{/if}
-
-{#if $focusMode && currentShowId}
-    <Slides />
-{:else if $activeEdit.id || ((!currentShowId || !$shows[currentShowId]) && $editHistory.length) || $editMode === "text_edit"}
+{#if $activeEdit.id || ((!currentShowId || !$shows[currentShowId]) && $editHistory.length) || $editMode === "text_edit"}
     <div class="title">
         <h3 style="font-style: italic;opacity: 0.7;"><T id="edit.recent" /></h3>
     </div>

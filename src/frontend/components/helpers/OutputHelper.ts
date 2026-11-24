@@ -5,7 +5,7 @@ import type { ProjectShowRef, ShowRef } from "../../../types/Projects"
 import type { LayoutRef, OutSlide, Slide } from "../../../types/Show"
 import { AudioPlayer } from "../../audio/audioPlayer"
 import { sendMain } from "../../IPC/main"
-import { activeFocus, activeProject, activeShow, focusMode, outLocked, outputs, outputSlideCache, projects, showsCache, special } from "../../stores"
+import { activeProject, activeShow, outLocked, outputs, outputSlideCache, projects, showsCache, special } from "../../stores"
 import { playFolder, togglePlayingMedia } from "../../utils/shortcuts"
 import { openProjectItem } from "../show/project"
 import { clone } from "./array"
@@ -137,7 +137,7 @@ export class OutputHelper {
     }
 
     private static changeProjectItem(outputId: string, item: OutSlide | ShowRef | null = null, next: boolean, options: Options) {
-        if (!get(focusMode) && get(special).nextItemOnLastSlide === false) return
+        if (get(special).nextItemOnLastSlide === false) return
 
         // if any active output can still advance within the active show, wait for output(s) to reach end of active show before changing project item
         if (this.canAnyOutputAdvanceInActiveShow(next, options)) return
@@ -153,28 +153,6 @@ export class OutputHelper {
             a[get(activeProject)!].shows[projectItemIndex].played = next ? true : false
             return a
         })
-
-        if (get(focusMode)) {
-            // skip all sections & skip overlays when going back
-            while (projectItems[newIndex]?.type === "section" || (next ? false : projectItems[newIndex]?.type === "overlay")) {
-                this.runSectionAction(projectItems[newIndex])
-                newIndex += next ? 1 : -1
-            }
-            const newItem = projectItems[newIndex]
-            if (!newItem) return
-
-            activeFocus.set({ id: newItem.id, index: newIndex, type: newItem.type || "show" })
-            this.currentActiveShow = { time: 0, show: null }
-
-            // play directly in focus mode
-            if ((newItem.type || "show") === "show") {
-                const newOut = this.getSubsequent(outputId, { id: newItem.id, layout: newItem.layout }, next)
-                if (newOut) this.playSlide(outputId, newOut, options.slideLayers)
-            } else {
-                this.playItem(outputId, newItem, next, options)
-            }
-            return
-        }
 
         // skip empty sections
         while (projectItems[newIndex]?.type === "section" && !projectItems[newIndex]?.notes) {
@@ -258,9 +236,6 @@ export class OutputHelper {
         // force active show if it's not the same as outputted
         if (options.isSpace && !this.outShowIsSameAsActive(outSlide, activeOutShow)) return activeOutShow
 
-        // prioritize outputted show in focus mode, if not reached end
-        if (get(focusMode) && outSlide && (nextCheck ? this.getSubsequent(outputId, outSlide, nextCheck) : true)) return this.isShow(outSlide) ? outSlide : null
-
         // must be a show item
         if (!this.isShow(outSlide)) return activeOutShow
 
@@ -297,9 +272,7 @@ export class OutputHelper {
         const out = this.getOut(outputId)
 
         if (item.type === "image" || item.type === "video" || item.type === "player") {
-            let outBackground = out.background
-            // restore previously playing video in focus mode - so we can automatically go to next even when it has been cleared
-            if (get(focusMode) && !outBackground) outBackground = this.previousOutputted?.background
+            const outBackground = out.background
 
             return (outBackground?.path || outBackground?.id) === item.id
         }
@@ -490,7 +463,7 @@ export class OutputHelper {
         // use the last active if less than 50ms ago
         if (this.currentActiveShow.time > Date.now() - 50) return this.currentActiveShow.show
 
-        const active: ShowRef | null = get(focusMode) ? get(activeFocus) : get(activeShow)
+        const active: ShowRef | null = get(activeShow)
         this.currentActiveShow = { time: Date.now(), show: active }
 
         return active

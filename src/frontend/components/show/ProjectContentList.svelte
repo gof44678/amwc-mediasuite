@@ -4,13 +4,11 @@
     import type { ProjectShowRef, Tree } from "../../../types/Projects"
     import type { ShowType } from "../../../types/Show"
     import { addProjectItem, addToProject, updateRecentlyAddedFiles } from "../../converters/project"
-    import { actions, activeFocus, activePopup, activeProject, activeShow, contentProviderData, contextActive, drawer, drawerTabsData, editingProjectTemplate, focusMode, fullColors, playerVideos, popupData, projects, projectTemplates, projectView, providerItemLinks, recentFiles, selected, special } from "../../stores"
-    import { triggerFunction } from "../../utils/common"
+    import { actions, activePopup, activeRename, activeProject, activeShow, contentProviderData, contextActive, drawer, editingProjectTemplate, fullColors, playerVideos, projects, projectTemplates, projectView, providerItemLinks, recentFiles, selected, special } from "../../stores"
     import { getAccess } from "../../utils/profile"
     import { isProjectItemLinked } from "../../utils/providerItemLinks"
     import { getActionIcon } from "../actions/actions"
     import { getTimeUntilClock } from "../drawer/timers/timers"
-    import { openDrawer } from "../edit/scripts/edit"
     import { clone } from "../helpers/array"
     import { brightenDarkColor, fadeColor, getContrast } from "../helpers/color"
     import { history } from "../helpers/history"
@@ -18,14 +16,14 @@
     import { getExtension, getFileName, getMediaType, removeExtension } from "../helpers/media"
     import T from "../helpers/T.svelte"
     import { joinTimeBig } from "../helpers/time"
-    import FloatingInputs from "../input/FloatingInputs.svelte"
+    import HiddenInput from "../inputs/HiddenInput.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import ShowButton from "../inputs/ShowButton.svelte"
     import Autoscroll from "../system/Autoscroll.svelte"
     import Center from "../system/Center.svelte"
     import DropArea from "../system/DropArea.svelte"
     import SelectElem from "../system/SelectElem.svelte"
-    import { clipboardToProject, isProjectLinked } from "./project"
+    import { clipboardToProject, isProjectLinked, renameProjectSection } from "./project"
 
     export let tree: Tree[]
     export let recentlyUsedList: any[] = []
@@ -102,7 +100,6 @@
 
     $: projectItemsList = currentProject?.shows || []
 
-    $: lessVisibleSection = projectItemsList.length > 10 || projectItemsList.length < 1 || projectItemsList.some((a) => a.type === "section")
 
     let shouldPasteText = false
     $: if (currentProject && !currentProject.shows?.length && !isTemplate) checkClipboard()
@@ -157,14 +154,12 @@
         })
     }
 
-    // function createShow() {
-    //     activePopup.set("show")
-    //     openDrawer("shows")
-    // }
-    function openSearch(page: string) {
-        openDrawer(page)
-        triggerFunction("drawer_search")
+    // new show is added to the active project (after the active item) when created
+    function createShow() {
+        activePopup.set("show")
     }
+
+    $: showAddButtons = !!projectId && !$projectView && !recentlyUsedList.length && !projectReadOnly
 
     onMount(() => {
         // convert section times in title to actual times
@@ -247,27 +242,27 @@
         contextActive.set(false)
     }
 
-    let addMenuOpen = false
-
-    function mousedown(e: any) {
-        if (!e.target.closest(".addMenu") && !e.target.closest(".addButton")) addMenuOpen = false
-    }
-
-    function handleKeydown(e: KeyboardEvent) {
-        if (addMenuOpen && e.key === "Escape") {
-            addMenuOpen = false
-            e.preventDefault()
-            e.stopPropagation()
-        }
-    }
-
-    $: activeIndex = $focusMode ? $activeFocus.index : $activeShow?.index
-    $: activeId = $focusMode ? $activeFocus.id : $activeShow?.id
+    $: activeIndex = $activeShow?.index
+    $: activeId = $activeShow?.id
 </script>
 
-<svelte:window on:mousedown={mousedown} on:keydown|capture={handleKeydown} />
+<div id="projectArea" class="list {projectReadOnly ? '' : 'context #project'}" class:hasAddButtons={showAddButtons}>
+    {#if showAddButtons}
+        <div class="addButtons">
+            <MaterialButton icon="slide" title="new.show" on:click={createShow}>
+                <T id="new.show" />
+            </MaterialButton>
+            {#if isTemplate}
+                <MaterialButton icon="slide" title="new.placeholder" on:click={addShowPlaceholder} white>
+                    <T id="new.placeholder" />
+                </MaterialButton>
+            {/if}
+            <MaterialButton icon="section" title="new.section" disabled={currentProject?.sectionsLocked} on:click={addSection} white>
+                <T id="new.section" />
+            </MaterialButton>
+        </div>
+    {/if}
 
-<div id="projectArea" class="list {projectReadOnly ? '' : 'context #project'}">
     <Autoscroll {offset} bind:scrollElem timeout={150}>
         <!-- WIP dragging content to this sometimes does not drop it -->
         <DropArea id="project" selectChildren hoverTimeout={150} let:fileOver file>
@@ -284,7 +279,7 @@
                             {@const isLast = i === splittedItemsList.items.length - 1}
                             {@const borderRadiusStyle = `${isFirst ? "border-top-right-radius: 10px;" : ""}${isLast ? "border-bottom-right-radius: 10px;" : ""}`}
                             {@const sectionTime = show.data?.time ? getTimeUntilClock(show.data.time, today) : 0}
-                            {@const isActive = show.type === "section" ? ($focusMode ? $activeFocus.id === show.id : $activeShow?.id === show.id) : false}
+                            {@const isActive = show.type === "section" ? $activeShow?.id === show.id : false}
                             {@const isLocked = show.type === "section" && currentProject?.sectionsLocked}
 
                             {#if isCollapsed && i > 0}
@@ -300,8 +295,11 @@
                                             style="{borderRadiusStyle}justify-content: left;background-color: var(--primary-darkest);border-top: 1px solid var(--primary-lighter);padding: 0.1em 1em;{$fullColors ? `background-color: ${show.color || 'var(--primary-darker)'} !important;color: ${getContrast(show.color || '')};` : `background-color: ${fadeColor(show.color || '', 0.2)} !important;color: ${show.color ? brightenDarkColor(show.color) : ''};`}"
                                             on:click={(e) => {
                                                 if (e.detail.ctrl) return
-                                                if ($focusMode) activeFocus.set({ id: show.id, index, type: show.type })
-                                                else activeShow.set({ ...show, index })
+                                                activeShow.set({ ...show, index })
+                                            }}
+                                            on:dblclick={() => {
+                                                // double click to rename section (same id as the "Rename" context menu)
+                                                if (!projectReadOnly && !isLocked) activeRename.set("show_" + show.id + "#" + index)
                                             }}
                                             tab
                                         >
@@ -315,13 +313,7 @@
                                                 </span>
                                             {/if}
 
-                                            <p style="min-height: 10px;max-width: 97%;">
-                                                {#if show.name?.length}
-                                                    {show.name}
-                                                {:else}
-                                                    <span style="opacity: 0.5;"><T id="main.unnamed" /></span>
-                                                {/if}
-                                            </p>
+                                            <HiddenInput value={show.name || ""} id={"show_" + show.id + "#" + index} style="min-height: 10px;max-width: 97%;margin: 0;" allowEmpty={false} allowEdit={!projectReadOnly && !isLocked} on:edit={(e) => renameProjectSection(show.id, e.detail.value)} />
 
                                             {#if show.notes?.length}
                                                 <p style="opacity: 0.5;font-weight: normal;font-size: 0.9em;max-width: 50%;">{show.notes}</p>
@@ -430,90 +422,6 @@
     {/if}
 </div>
 
-{#if projectId && !$projectView && !$focusMode && !recentlyUsedList.length && !projectReadOnly}
-    {#if addMenuOpen}
-        <!-- new show, new media, new PDF/PPT?, new scripture, new section -->
-        <div class="addMenu" transition:fade={{ duration: 80 }} role="none" on:click={() => (addMenuOpen = false)}>
-            <!-- createShow -->
-            <MaterialButton variant="outlined" icon="slide" title="tooltip.show" on:click={() => openSearch("shows")}>
-                <div class="label">
-                    <p><T id="formats.show" /></p>
-                    <!-- <p class="description" data-title={translateText("tabs.shows_info")}><T id="tabs.shows_info" /></p> -->
-                </div>
-
-                <div class="actionType">
-                    <Icon id="search" size={0.7} white />
-                </div>
-            </MaterialButton>
-
-            {#if isTemplate}
-                <MaterialButton variant="outlined" icon="slide" title="new.placeholder" on:click={addShowPlaceholder} white>
-                    <div class="label">
-                        <p><T id="new.placeholder" /></p>
-                    </div>
-                </MaterialButton>
-            {/if}
-
-            {#if $drawerTabsData.scripture?.enabled !== false}
-                <MaterialButton variant="outlined" icon="scripture" title="new.scripture" on:click={() => openSearch("scripture")} white>
-                    <div class="label">
-                        <p><T id="tabs.scripture" /></p>
-                    </div>
-
-                    <div class="actionType">
-                        <Icon id="search" size={0.7} white />
-                    </div>
-                </MaterialButton>
-            {/if}
-
-            <!-- WIP popup -->
-            <!-- images/videos, (audio), YouTube, webpages? -->
-            <MaterialButton variant="outlined" icon="image" title="guide_description.media" on:click={() => openSearch("media")} white>
-                <div class="label">
-                    <p><T id="items.media" /></p>
-                </div>
-
-                <div class="actionType">
-                    <Icon id="search" size={0.7} white />
-                </div>
-            </MaterialButton>
-
-            <div class="group-spacer" />
-
-            <MaterialButton
-                variant="outlined"
-                icon="import"
-                title="popup.import"
-                on:click={() => {
-                    popupData.set({ mode: "project" })
-                    activePopup.set("import")
-                }}
-                white
-            >
-                <div class="label">
-                    <p><T id="popup.import" /></p>
-                </div>
-            </MaterialButton>
-
-            <div class="group-spacer" />
-
-            <MaterialButton variant="outlined" icon="section" title="new.section" disabled={currentProject?.sectionsLocked} on:click={addSection} white={lessVisibleSection}>
-                <div class="label">
-                    <p><T id="new.section" /></p>
-                    <!-- <p class="description" data-title={translateText("tabs.sections_info")}><T id="tabs.sections_info" /></p> -->
-                </div>
-            </MaterialButton>
-        </div>
-    {/if}
-
-    <FloatingInputs gradient style="width: 50px;height: 50px;border: none;">
-        <!-- {addMenuOpen ? 'border-color: white;' : ''} -->
-        <MaterialButton class="addButton" title={addMenuOpen ? "actions.close" : "context.addToProject"} style="width: 50px;height: 50px;" on:click={() => (addMenuOpen = !addMenuOpen)} on:dblclick={() => (addMenuOpen ? null : addSection())}>
-            <Icon id="add" size={1.5} style={addMenuOpen ? "transform: rotate(135deg);" : ""} white />
-        </MaterialButton>
-    </FloatingInputs>
-{/if}
-
 <style>
     .list {
         position: relative;
@@ -545,8 +453,7 @@
     }
 
     .list#projectArea :global(.droparea) {
-        /* "new section" button */
-        padding-bottom: 57px;
+        padding-bottom: 10px;
     }
 
     .listSection :global(button) {
@@ -610,75 +517,30 @@
         justify-content: center;
     }
 
-    /* add menu */
+    /* new show / new section buttons (below the project title bar) */
 
-    .addMenu {
-        position: absolute;
-        bottom: 70px; /* 10px + 50px + 10px */
-        right: 12px;
-
+    .addButtons {
         display: flex;
-        flex-direction: column;
-        gap: 2px;
+        gap: 4px;
+        flex-shrink: 0;
 
-        max-height: calc(100% - 100px);
-        overflow-y: auto;
-        overflow-x: hidden;
+        /* the project title bar is positioned on top of the list */
+        margin-top: 30px;
+        padding: 4px 5px;
 
-        background: rgba(0, 0, 0, 0.15);
-        backdrop-filter: blur(15px);
-        border-radius: 25px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 6px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        border-bottom: 1px solid var(--primary-lighter);
+    }
+    .addButtons :global(button) {
+        flex: 1;
+        padding: 4px 8px;
+        font-size: 0.9em;
+        white-space: nowrap;
+        overflow: hidden;
     }
 
-    .addMenu :global(button) {
-        justify-content: start;
-        padding: 10px 16px;
-
-        border-radius: 50px;
-
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-
-        /* for overflow shrinking */
-        min-height: 35px;
-    }
-
-    /* remove blur from individual buttons to avoid double blur */
-    .addMenu :global(button .surface) {
-        backdrop-filter: none !important;
-        background: rgba(255, 255, 255, 0.03) !important;
-    }
-
-    .group-spacer {
-        height: 6px;
-    }
-
-    .addMenu .label {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-
-        align-items: flex-start;
-    }
-    /* .addMenu .description {
-        font-size: 0.8em;
-        opacity: 0.7;
-
-        max-width: 180px;
-    } */
-
-    .actionType {
-        position: absolute;
-        top: 50%;
-        right: 14px;
-        transform: translateY(-50%);
-
-        display: flex;
-        align-items: center;
-
-        opacity: 0.2;
+    /* the buttons already sit below the title bar */
+    .list#projectArea.hasAddButtons :global(.scroll .droparea) {
+        padding-top: 0;
     }
 
     /* +/x rotate animation */

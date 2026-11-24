@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Category } from "../../../../types/Tabs"
-    import { activeFocus, activePlayerTagFilter, activeShow, focusMode, outLocked, outputs, playerTags, playerVideos } from "../../../stores"
+    import { activePlayerTagFilter, activeShow, outLocked, outputs, playerTags, playerVideos } from "../../../stores"
     import { translateText } from "../../../utils/language"
     import { clone, sortByName } from "../../helpers/array"
     import Icon from "../../helpers/Icon.svelte"
@@ -100,8 +100,7 @@
             }}
             on:dblclick={() => {
                 if (iconClicked) return
-                if ($focusMode) activeFocus.set({ id: video.rid, type: "player" })
-                else activeShow.set({ id: video.rid, type: "player" })
+                activeShow.set({ id: video.rid, type: "player" })
             }}
         >
             <!-- icons -->

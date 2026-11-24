@@ -2,7 +2,7 @@ import { get } from "svelte/store"
 import type { OutSlide } from "../../../types/Show"
 import { clearAudio } from "../../audio/audioFading"
 import { AudioPlayer } from "../../audio/audioPlayer"
-import { activeEdit, activePage, activePopup, activeStage, contextActive, customMessageCredits, drawSettings, focusMode, outLocked, outputCache, outputs, outputSlideCache, overlays, overlayTimers, playingAudio, playingMetronome, selected, slideTimers, topContextActive } from "../../stores"
+import { activeEdit, activePage, activePopup, activeStage, contextActive, customMessageCredits, drawSettings, outLocked, outputCache, outputs, outputSlideCache, overlays, overlayTimers, playingAudio, playingMetronome, selected, slideTimers, topContextActive } from "../../stores"
 import { customActionActivation } from "../actions/actions"
 import { startMetronome } from "../drawer/audio/metronome"
 import { clone } from "../helpers/array"
@@ -25,9 +25,8 @@ export function clearAll(button = false) {
 
     getActiveTimelinePlayback()?.stop()
 
-    const keepLastSlide = get(focusMode)
     clearBackground()
-    clearSlide(!keepLastSlide)
+    clearSlide(true)
     clearOverlays()
     clearAudio("", { clearPlaylist: true, commonClear: true })
     clearTimers()
@@ -106,9 +105,9 @@ export function clearSlide(shouldClearAll = false) {
             const slide = output?.out?.slide || null
             if (!slide?.id || slide.index === undefined) return
 
-            // only store if not last slide & not in focus mode
+            // only store if not last slide
             const layoutRef = _show(slide.id).layouts([slide.layout]).ref()[0] || []
-            if (!get(focusMode) && slide.index >= layoutRef.length - 1) return
+            if (slide.index >= layoutRef.length - 1) return
 
             slideCache[output.id] = slide
         })

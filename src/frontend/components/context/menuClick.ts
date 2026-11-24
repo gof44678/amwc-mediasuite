@@ -19,7 +19,6 @@ import {
     activeAudioEffects,
     activeDrawerTab,
     activeEdit,
-    activeFocus,
     activeMediaTagFilter,
     activePage,
     activePlayerTagFilter,
@@ -38,7 +37,6 @@ import {
     categories,
     colorbars,
     currentOutputSettings,
-    drawer,
     drawerTabsData,
     editingProjectTemplate,
     editMode,
@@ -46,7 +44,6 @@ import {
     effectsLibrary,
     eventEdit,
     events,
-    focusMode,
     forceClock,
     guideActive,
     interactions,
@@ -73,7 +70,6 @@ import {
     scriptures,
     selected,
     settingsTab,
-    showRecentlyUsedProjects,
     shows,
     showsCache,
     slidesOptions,
@@ -153,28 +149,6 @@ const clickActions = {
     },
     quit: () => initializeClosing(),
     // view
-    focus_mode: () => {
-        const project = get(projects)[get(activeProject) || ""]
-        if (!project?.shows?.length) {
-            newToast("empty.project_select")
-            return
-        }
-
-        previousShow.set(null)
-        activeShow.set(null)
-        showRecentlyUsedProjects.set(false)
-
-        // close drawer
-        const minDrawerHeight = 40
-        const drawerIsOpened = get(drawer).height > minDrawerHeight
-        if (drawerIsOpened) drawer.set({ height: minDrawerHeight, stored: get(drawer).height })
-
-        const firstItem = project.shows[0]
-        if (firstItem) activeFocus.set({ id: firstItem.id, index: 0, type: firstItem.type })
-
-        activePage.set("show")
-        focusMode.set(!get(focusMode))
-    },
     fullscreen: () => sendMain(Main.FULLSCREEN),
     // edit
     undo: () => undo(),
@@ -254,6 +228,12 @@ const clickActions = {
     // main
     custom_text: () => activePopup.set("custom_text"),
     rename: (obj: ObjData) => {
+        // section title in the center project list (ProjectList.svelte)
+        if (obj.contextElem?.classList?.contains("#section_title")) {
+            activeRename.set("sectiontitle_" + obj.contextElem.id)
+            return
+        }
+
         const id = obj.sel?.id || obj.contextElem?.id
         if (!id) return
         const data = obj.sel?.data?.[0] || {}
@@ -1646,7 +1626,6 @@ const clickActions = {
         activeShow.set(showRef)
 
         activePage.set("show")
-        if (get(focusMode)) focusMode.set(false)
     },
     play: (obj: ObjData) => {
         if (!obj.sel?.id) return
@@ -1760,6 +1739,11 @@ const clickActions = {
             })
             return a
         })
+    },
+    // reveal a recording in Finder/Explorer (the element id is the file path)
+    show_in_folder: (obj: ObjData) => {
+        const path = obj.contextElem?.id
+        if (path) sendMain(Main.SYSTEM_OPEN, path)
     },
     system_open: (obj: ObjData) => {
         if (obj.contextElem?.classList.contains("#media_preview") || obj.contextElem?.classList.contains("#audio_preview")) {

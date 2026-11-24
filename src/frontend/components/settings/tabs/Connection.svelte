@@ -3,7 +3,7 @@
     import type { ContentProviderId } from "../../../../electron/contentProviders/base/types"
     import { Main } from "../../../../types/IPC/Main"
     import { requestMain, sendMain } from "../../../IPC/main"
-    import { activePage, activePopup, activeShow, activeTriggerFunction, cloudSyncData, connections, contentProviderData, disabledServers, maxConnections, notFound, obsData, outputs, popupData, ports, projectTemplates, providerConnections, saved, serverData, special } from "../../../stores"
+    import { activePage, activePopup, activeShow, activeTriggerFunction, cloudSyncData, connections, contentProviderData, dataPath, disabledServers, maxConnections, notFound, obsData, outputs, popupData, ports, projectTemplates, providerConnections, saved, serverData, special } from "../../../stores"
     import { translateText } from "../../../utils/language"
     import { startRemoteController, stopRemoteController } from "../../../utils/remoteController"
     import { contentProviderSync } from "../../../utils/startup"
@@ -15,11 +15,24 @@
     import Title from "../../input/Title.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
     import MaterialDropdown from "../../inputs/MaterialDropdown.svelte"
+    import MaterialFolderPicker from "../../inputs/MaterialFolderPicker.svelte"
     import MaterialNumberInput from "../../inputs/MaterialNumberInput.svelte"
     import MaterialTextInput from "../../inputs/MaterialTextInput.svelte"
     import MaterialToggleSwitch from "../../inputs/MaterialToggleSwitch.svelte"
     import Tip from "../../main/Tip.svelte"
     import { stopPcoPlanChangeWatcher } from "../../../utils/pcoPlanSync"
+    import { DEFAULT_RECORDING_FILE_NAME, getDefaultRecordingFolder, getRecordingSettings } from "../../drawer/info/recording"
+
+    // RECORDING (audio recorder / OBS controls in the drawer)
+    $: recordingSettings = getRecordingSettings($special, $dataPath)
+    $: defaultRecordingFolder = getDefaultRecordingFolder($dataPath)
+    function updateRecordingSetting(key: string, value: any, defaultValue: any) {
+        special.update((a) => {
+            if (value === undefined || value === null || value === "" || value === defaultValue) delete a[key]
+            else a[key] = value
+            return a
+        })
+    }
 
     let ip = "localhost"
 
@@ -401,6 +414,26 @@
 
     <MaterialDropdown label="Song origin" options={providerOriginOptions} value={$contentProviderData.onstage?.songOrigin || ""} on:change={(e) => updateProvider("onstage", "songOrigin", e.detail)} />
 {/if}
+
+<!-- Recording (Audacity & OBS controls in the drawer) -->
+<Title label="recording.title" icon="record" />
+
+<MaterialFolderPicker label="recording.folder" value={recordingSettings.folder} allowEmpty={!!$special.recordingFolder} on:change={(e) => updateRecordingSetting("recordingFolder", e.detail, defaultRecordingFolder)} />
+<MaterialTextInput label="recording.file_name" title="recording.file_name_tip" value={recordingSettings.fileName} defaultValue={DEFAULT_RECORDING_FILE_NAME} on:change={(e) => updateRecordingSetting("recordingFileName", e.detail, DEFAULT_RECORDING_FILE_NAME)} />
+<MaterialDropdown
+    label="recording.file_type"
+    value={recordingSettings.format}
+    defaultValue="mp3"
+    options={[
+        { value: "mp3", label: "MP3" },
+        { value: "wav", label: "WAV" }
+    ]}
+    on:change={(e) => updateRecordingSetting("recordingFormat", e.detail, "mp3")}
+/>
+{#if recordingSettings.format === "mp3"}
+    <Tip value="recording.file_type_tip" top={10} />
+{/if}
+<MaterialToggleSwitch label="recording.obs_use_folder" title="recording.obs_use_folder_tip" checked={recordingSettings.obsUseFolder} defaultValue={true} on:change={(e) => updateRecordingSetting("obsUseRecordingFolder", e.detail, true)} />
 
 <!-- OBS Studio Controller -->
 <Title label="OBS Studio" icon="record" />

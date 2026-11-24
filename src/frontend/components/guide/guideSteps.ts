@@ -1,5 +1,5 @@
 import { get } from "svelte/store"
-import { activeDrawerTab, activePage, activePopup, activeProject, activeShow, drawer, focusMode, outputCache, projects, projectView, showRecentlyUsedProjects, shows, showsCache } from "../../stores"
+import { activeDrawerTab, activePage, activePopup, activeProject, activeShow, drawer, outputCache, projects, projectView, showRecentlyUsedProjects, shows, showsCache } from "../../stores"
 import { DEFAULT_DRAWER_HEIGHT } from "../../utils/common"
 import { createDefaultShow } from "../../utils/createData"
 import { translateText } from "../../utils/language"
@@ -16,7 +16,6 @@ export const guideSteps = [
         pre: () => {
             activePage.set("show")
             activePopup.set(null)
-            focusMode.set(false)
             showRecentlyUsedProjects.set(false)
             if (get(shows).default) loadShows(["default"])
         },
@@ -82,7 +81,7 @@ export const guideSteps = [
     {
         title: "guide_title.drawer",
         description: "guide_description.drawer_search",
-        query: ".drawer button.search"
+        query: ".drawer_search_bar"
     },
     // shows
     {

@@ -1,10 +1,9 @@
 <script lang="ts">
     import { onDestroy } from "svelte"
     import type { DrawerTabIds } from "../../../types/Tabs"
-    import { activeDrawerTab, activeEdit, activeFocus, activePage, activePopup, activeProject, activeShow, activeTriggerFunction, dictionary, drawer, drawerOpenedInEdit, drawerTabsData, focusMode, labelsDisabled, mediaOptions, os, previousShow, projects, quickTextCache, scriptureSettings, selected, showsCache } from "../../stores"
-    import { DEFAULT_DRAWER_HEIGHT, DEFAULT_WIDTH, MENU_BAR_HEIGHT } from "../../utils/common"
+    import { activeDrawerTab, activeEdit, activePage, activePopup, activeProject, activeShow, drawer, drawerOpenedInEdit, drawerSearch, drawerTabsData, labelsDisabled, mediaOptions, os, previousShow, projects, quickTextCache, selected, showsCache } from "../../stores"
+    import { DEFAULT_DRAWER_HEIGHT, DEFAULT_WIDTH, MENU_BAR_HEIGHT, triggerFunction } from "../../utils/common"
     import { startResizing, stopResizing } from "../../utils/cursor"
-    import { translateText } from "../../utils/language"
     import { getAccess } from "../../utils/profile"
     import { getNormalizedKey, shouldOpenReplace } from "../../utils/shortcuts"
     import { isTypingTarget } from "../../utils/shortcutsHelper"
@@ -14,13 +13,11 @@
     import { keysToID } from "../helpers/array"
     import { history } from "../helpers/history"
     import Icon from "../helpers/Icon.svelte"
-    import { selectTextOnFocus } from "../helpers/inputActions"
     import { setOutput } from "../helpers/output"
     import { loadShows } from "../helpers/setShow"
     import { getLayoutRef } from "../helpers/show"
     import { updateOut } from "../helpers/showActions"
     import T from "../helpers/T.svelte"
-    import Button from "../inputs/Button.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import Resizeable from "../system/Resizeable.svelte"
     import Info from "./info/Info.svelte"
@@ -96,7 +93,8 @@
         if ($activePage === "edit") drawerOpenedInEdit.set(true)
 
         // if drawer is closed when searching, set category to "all"
-        if (e === null && ["shows", "overlays", "templates", "media", "audio"].includes($activeDrawerTab)) {
+        // (shows: handled by the "search all libraries" setting, which keeps the selected library)
+        if (e === null && ["overlays", "templates", "media", "audio"].includes($activeDrawerTab)) {
             if ($activeDrawerTab === "media") mediaOptions.update((a) => ({ ...a, view: "all" }))
             drawerTabsData.update((a) => {
                 a[$activeDrawerTab].activeSubTab = "all"
@@ -111,8 +109,6 @@
     }
 
     function mouseup(e: any) {
-        if (!e.target.closest("input") && !e.target.closest(".contextMenu") && !searchValue.length) searchActive = false
-
         if (animFrame) {
             cancelAnimationFrame(animFrame)
             animFrame = null
@@ -146,11 +142,20 @@
         }, 10)
     }
 
+    // the search input is in the left panel (DrawerSearch.svelte), results are shown here
+    // (two-way: drawer pages, e.g. scripture autocomplete, can also change the search value)
     let searchValue = ""
-    $: if ($activeDrawerTab) searchValue = ""
-    // single space normalization for search input
-    const removeWhitespace = (v: string) => v.trim().replace(/\s+/g, " ")
-    $: searchValue = removeWhitespace(searchValue) + (searchValue.endsWith(" ") ? " " : "")
+    $: searchValue = $drawerSearch
+    $: if (searchValue !== $drawerSearch) drawerSearch.set(searchValue)
+    $: if ($activeDrawerTab) drawerSearch.set("")
+    // open the drawer when typing a search
+    let previousSearch = ""
+    $: if ($drawerSearch !== previousSearch) searchChanged()
+    function searchChanged() {
+        const changed = !!$drawerSearch && $drawerSearch !== previousSearch
+        previousSearch = $drawerSearch
+        if (changed) search()
+    }
     function search() {
         if (storeHeight === null && $drawer.height > minHeight) return
 
@@ -160,7 +165,7 @@
     }
 
     let firstMatch: null | any = null
-    let searchElem: HTMLInputElement | undefined
+    const isSearchFocused = () => !!(document.activeElement as HTMLElement | null)?.classList?.contains("drawer_search")
     async function keydown(e: KeyboardEvent) {
         if (e.shiftKey || e.altKey) return
 
@@ -168,7 +173,7 @@
 
         if (ctrlKey === "f") {
             if ($activePopup === "show" || shouldOpenReplace()) return
-            focusSearch()
+            triggerFunction("drawer_search")
 
             // auto change to "Shows" tab, when closed on a "Media" tab, as commonly people don't change back after adding backgrounds
             // (not really needed as we have Quick search)
@@ -184,7 +189,7 @@
         } else if (ctrlKey === "d" && !isTypingTarget(document.activeElement)) {
             if (!$selected?.id && !$activeEdit.items.length) click(null)
         } else if (e.key === "Enter") {
-            if (document.activeElement !== searchElem || !searchValue.trim().length || !firstMatch) return
+            if (!isSearchFocused() || !searchValue.trim().length || !firstMatch) return
             if ($activeDrawerTab !== "shows") return
 
             let match = $activeShow?.data?.searchInput === true ? { id: $activeShow.id } : firstMatch
@@ -199,8 +204,7 @@
 
             if (!$activeProject) {
                 // open the show
-                if ($focusMode) activeFocus.set({ id: match.id, type: "show" })
-                else activeShow.set({ id: match.id, type: "show" })
+                activeShow.set({ id: match.id, type: "show" })
                 return
             }
 
@@ -219,20 +223,12 @@
                 return
             }
 
-            searchElem.select()
-            const currentIndex = $focusMode ? $activeFocus?.index : $activeShow?.index
+            ;(document.activeElement as HTMLInputElement | null)?.select?.()
+            const currentIndex = $activeShow?.index
             let newIndex = (currentIndex ?? $projects[$activeProject]?.shows?.length - 1) + 1
             if ($activePage === "show") history({ id: "UPDATE", newData: { key: "shows", index: newIndex, data: { id: match.id } }, oldData: { id: $activeProject }, location: { page: "show", id: "project_ref" } })
-            if ($focusMode) activeFocus.set({ ...match, index: newIndex, type: "show" })
-            else activeShow.set({ ...match, index: newIndex })
-            searchValue = ""
-        }
-    }
-
-    function searchKeydown(e: KeyboardEvent) {
-        if (e.key === "Escape") {
-            searchActive = false
-            searchValue = ""
+            activeShow.set({ ...match, index: newIndex })
+            drawerSearch.set("")
         }
     }
 
@@ -240,19 +236,6 @@
 
     $: tabs = keysToID(drawerTabs)
 
-    let searchActive = false
-    $: if (searchActive) {
-        setTimeout(() => {
-            searchElem?.focus()
-        }, 10)
-    }
-    $: if ($activeTriggerFunction === "drawer_search") focusSearch()
-    function focusSearch() {
-        searchActive = false
-        setTimeout(() => (searchActive = true))
-    }
-
-    const hiddenInFocusMode = ["templates", "calendar"]
 </script>
 
 <svelte:window on:mouseup={mouseup} on:mousemove={mousemove} on:keydown={keydown} />
@@ -275,11 +258,11 @@
         tabindex="0" -->
         <span class="tabs">
             {#each tabs as tab, i}
-                {#if $drawerTabsData[tab.id]?.enabled !== false && getAccess(tab.id).global !== "none" && (!$focusMode || !hiddenInFocusMode.includes(tab.id))}
+                {#if $drawerTabsData[tab.id]?.enabled !== false && getAccess(tab.id).global !== "none"}
                     <!-- overflow: unset; -->
                     <MaterialButton id={tab.id} style="border-radius: 0;border-bottom: 2px solid var(--primary);padding: 0.2em 0.8em;" class="context #drawer_top" title="<b>{tab.name.split('.')[0]}.{tab.name.split('.')[1]}</b>{tab.title ? `\n${tab.title}` : ''} [Ctrl+{i + 1}]" isActive={activeTab === tab.id} on:click={() => openDrawerTab(tab)} on:dblclick={closeDrawer}>
                         <Icon id={tab.icon} size={1.3} white={activeTab === tab.id} />
-                        {#if !$labelsDisabled && !$focusMode}
+                        {#if !$labelsDisabled}
                             <span><T id={tab.name} /></span>
                         {/if}
                     </MaterialButton>
@@ -287,36 +270,6 @@
             {/each}
         </span>
 
-        <input bind:this={searchElem} class:hidden={!searchActive && !searchValue.length} class="search edit drawer_search" type="text" placeholder={translateText("main.search...", $dictionary)} bind:value={searchValue} on:input={search} on:keydown={searchKeydown} use:selectTextOnFocus />
-        {#if !searchActive && !searchValue.length}
-            <Button class="search" style="border-bottom: 2px solid var(--secondary);" on:click={() => (searchActive = true)} title={translateText("tabs.search_tip [Ctrl+F]")} bold={false}>
-                <Icon id="search" size={1.4} white right={!$labelsDisabled && !$focusMode} />
-                {#if !$labelsDisabled && !$focusMode}<p style="opacity: 0.8;font-size: 1.1em;"><T id="main.search" /></p>{/if}
-            </Button>
-        {:else}
-            {#if $activeDrawerTab === "scripture"}
-                <div class="clearSearch autocomplete">
-                    <Icon id="autofill" white />
-                </div>
-                <div class="clearSearch options" on:mousedown|stopPropagation on:mouseup|stopPropagation>
-                    <Button style="height: 100%;" title={translateText("edit.options")} on:click={() => activePopup.set("drawer_search_options")}>
-                        <Icon id="options" white={!$scriptureSettings.enterSwapped} />
-                    </Button>
-                </div>
-            {/if}
-            <div class="clearSearch">
-                <Button
-                    style="height: 100%;"
-                    title={translateText("clear.search")}
-                    on:click={() => {
-                        searchValue = ""
-                        searchElem?.focus()
-                    }}
-                >
-                    <Icon id="clear" white />
-                </Button>
-            </div>
-        {/if}
     </div>
 
     <div class="content">
@@ -369,51 +322,6 @@
         display: flex;
         overflow-x: auto;
         overflow-y: hidden;
-    }
-
-    .search {
-        background-color: rgb(0 0 0 / 0.2);
-        color: var(--text);
-        font-size: inherit;
-        font-family: inherit;
-        width: var(--navigation-width);
-        min-width: var(--navigation-width);
-        /* width: 50%; */
-        padding: 0 8px;
-        padding-right: 40px;
-        border: none;
-        border-radius: 4px;
-        border-inline-start: 4px solid var(--primary-darker);
-    }
-    .search:active,
-    .search:focus {
-        outline: 2px solid var(--secondary);
-        outline-offset: -2px;
-    }
-    .search::placeholder {
-        color: inherit;
-        opacity: 0.4;
-    }
-
-    .clearSearch {
-        position: absolute;
-        right: 0;
-        height: calc(100% - 4px);
-        z-index: 1;
-    }
-    .clearSearch.options {
-        right: 40px;
-    }
-    .clearSearch.autocomplete {
-        right: 90px;
-        display: flex;
-        align-items: center;
-        opacity: 0.2;
-        pointer-events: none;
-    }
-
-    .hidden {
-        display: none;
     }
 
     .content {

@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { ClickEvent } from "../../../types/Main"
     import { AudioPlayer } from "../../audio/audioPlayer"
-    import { activeEdit, activeFocus, activePage, activeProject, activeShow, categories, editingProjectTemplate, effects, focusMode, globalTags, media, notFound, outLocked, outputs, overlayCategories, overlays, playerVideos, playingAudio, projects, projectTemplates, refreshEditSlide, shows, showsCache, special, styles, textCache } from "../../stores"
+    import { activeEdit, activePage, activeProject, activeShow, categories, editingProjectTemplate, effects, globalTags, media, notFound, outLocked, outputs, overlayCategories, overlays, playerVideos, playingAudio, projects, projectTemplates, refreshEditSlide, shows, showsCache, special, styles, textCache } from "../../stores"
     import { translateText } from "../../utils/language"
     import { getAccess } from "../../utils/profile"
     import { customIconsColors } from "../../values/customIcons"
@@ -92,7 +92,7 @@
         }
     }
 
-    $: selectedItem = $focusMode ? $activeFocus : $activeShow
+    $: selectedItem = $activeShow
     $: isActive = index !== null ? selectedItem?.index === index : selectedItem?.id === id
 
     // WIP partly duplicate of openShow() in show.ts
@@ -109,18 +109,6 @@
         }
 
         let newShow: any = { id, type }
-
-        if ($focusMode) {
-            let inProject = $projects[$activeProject || ""]?.shows?.find((p) => p.id === id)
-            if (inProject) {
-                let focusData: any = { id, index: pos ?? undefined, type }
-                if (type === "player") focusData.data = show.data
-                activeFocus.set(focusData)
-                return
-            } else {
-                focusMode.set(false)
-            }
-        }
 
         if (pos !== null) {
             newShow.index = pos

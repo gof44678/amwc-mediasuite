@@ -101,7 +101,10 @@
             <div class="unsaved" />
         {/if}
         <!-- logo -->
-        <h1 style="align-self: center;width: 100%;padding: 0px 10px;text-align: center;font-size: 1.8em;">FreeShow</h1>
+        <div class="brand">
+            <img src="./brand/almasih-logo.png" alt="Al-Masih Worship Center" draggable={false} />
+            <p>powered by FreeShow</p>
+        </div>
         <!-- <div class="logo">
             <img style="height: 35px;" src="./import-logos/freeshow.webp" alt="FreeShow-logo" draggable={false} />
             <h1 style="color: var(--text);font-size: 1.7em;">FreeShow</h1>
@@ -159,6 +162,30 @@
 </div>
 
 <style>
+    /* church logo (top left) */
+    .brand {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding: 2px 10px;
+        min-width: 0;
+    }
+    .brand img {
+        height: 27px;
+        max-width: 100%;
+        object-fit: contain;
+    }
+    .brand p {
+        font-size: 0.55em;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        opacity: 0.6;
+        white-space: nowrap;
+    }
+
     .top {
         position: relative;
         display: flex;

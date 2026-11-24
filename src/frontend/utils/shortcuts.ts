@@ -21,7 +21,7 @@ import { importFromClipboard } from "../converters/importHelpers"
 import { addSection } from "../converters/project"
 import { requestMain, sendMain } from "../IPC/main"
 import { changeSlidesView } from "../show/slides"
-import { activeDrawerTab, activeEdit, activeFocus, activePage, activePopup, activeProject, activeStage, alertMessage, audioChannelsData, contextActive, drawer, editMode, focusedArea, focusMode, guideActive, media, os, outLocked, outputs, playingVideoState, projects, quickSearchActive, refreshEditSlide, selected, showRecentlyUsedProjects, special, spellcheck, styles, timelineRecordingAction, topContextActive } from "../stores"
+import { activeDrawerTab, activeEdit, activePage, activePopup, activeProject, activeStage, alertMessage, audioChannelsData, contextActive, drawer, editMode, focusedArea, guideActive, media, os, outLocked, outputs, playingVideoState, projects, quickSearchActive, refreshEditSlide, selected, showRecentlyUsedProjects, special, spellcheck, styles, timelineRecordingAction, topContextActive } from "../stores"
 import { audioExtensions, imageExtensions, videoExtensions } from "../values/extensions"
 import { drawerTabs } from "../values/tabs"
 import { activeShow } from "./../stores"
@@ -75,7 +75,6 @@ const shiftCtrlKeys = {
         editMode.set("text_edit")
         activePage.set("edit")
     },
-    f: () => menuClick("focus_mode"),
     n: () => activePopup.set("show"),
     v: () => changeSlidesView(),
     z: () => redo()
@@ -136,7 +135,7 @@ const keys = {
     Delete: () => (get(contextActive) ? null : deleteAction(get(selected), "remove")),
     Backspace: () => keys.Delete(),
     // give time so it don't clear slide
-    F2: () => (get(focusMode) ? null : setTimeout(() => menuClick("rename", true, null, null, null, get(selected)))),
+    F2: () => setTimeout(() => menuClick("rename", true, null, null, null, get(selected))),
     // default menu "togglefullscreen" role not working in production on Windows/Linux
     F11: () => (get(os).platform !== "darwin" ? sendMain(Main.FULLSCREEN) : null)
 }
@@ -368,7 +367,7 @@ export const previewShortcuts = {
     F2: (e?: any) => {
         if (e?.repeat) return false
         // return if "rename" is selected
-        if (get(outLocked) || (get(selected).id && get(selected).id !== "scripture" && !get(focusMode))) return false
+        if (get(outLocked) || (get(selected).id && get(selected).id !== "scripture")) return false
         if (presentationControllersKeysDisabled()) return false
 
         const now = Date.now()
@@ -494,8 +493,8 @@ function createNew() {
 // this only works if opened in preview - if not api
 export async function togglePlayingMedia(e: Event | null = null, back = false, api = false) {
     if (get(outLocked)) return
-    // if ($focusMode || e.target?.closest(".edit") || e.target?.closest("input")) return
-    let item = get(focusMode) ? get(activeFocus) : get(activeShow)
+    // if (e.target?.closest(".edit") || e.target?.closest("input")) return
+    let item = get(activeShow)
 
     const currentOutput = getFirstActiveOutput()
     const background = currentOutput?.out?.background

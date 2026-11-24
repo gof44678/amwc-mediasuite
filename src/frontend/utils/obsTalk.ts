@@ -52,7 +52,8 @@ class OBSWebSocket {
                 console.log(`OBS Disconnected (Code: ${event.code})`)
 
                 this.setConnected(false)
-                if (event.code === 4009 || event.code === 1001) this.updatePassword("") // reset password on auth failure
+                // reset password only on auth failure (1001 = OBS was closed, the password is still valid)
+                if (event.code === 4009) this.updatePassword("")
 
                 let errorMsg = ""
                 if (event.code === 1006) errorMsg = "Unable to connect. Please check that the WebSocket server is enabled in OBS, and check the IP/port."

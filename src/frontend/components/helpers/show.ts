@@ -1,6 +1,6 @@
 import { get } from "svelte/store"
 import type { Item, Show, ShowList, Shows, Slide, TrimmedShow, TrimmedShows } from "../../../types/Show"
-import { activeEdit, activeFocus, activePage, activeProject, activeShow, cachedShowsData, customMetadata, dictionary, focusMode, groupNumbers, groups, projects, refreshEditSlide, selected, shows, showsCache, sorted, sortedShowsList } from "../../stores"
+import { activeEdit, activePage, activeProject, activeShow, cachedShowsData, customMetadata, dictionary, groupNumbers, groups, projects, refreshEditSlide, selected, shows, showsCache, sorted, sortedShowsList } from "../../stores"
 import { translateText } from "../../utils/language"
 import { clone, keysToID, removeValues, sortByName, sortByNameAndNumber } from "./array"
 import { GetLayout } from "./get"
@@ -76,16 +76,6 @@ export function openShow(showId: string) {
     }
 
     let newShow: any = { id: showId, type: "show" }
-
-    if (get(focusMode)) {
-        let inProject = get(projects)[get(activeProject) || ""]?.shows?.find((p) => p.id === showId)
-        if (inProject) {
-            activeFocus.set({ id: showId, index: pos ?? undefined })
-            return
-        } else {
-            focusMode.set(false)
-        }
-    }
 
     if (pos !== null) {
         newShow.index = pos

@@ -4,7 +4,7 @@
     import { Main } from "../../../types/IPC/Main"
     import type { Project, Tree } from "../../../types/Projects"
     import { sendMain } from "../../IPC/main"
-    import { activePopup, activeProject, activeRename, contentProviderData, dictionary, drawer, editingProjectTemplate, focusMode, folders, openedFolders, pcoPlansWithUpdates, projects, projectTemplates, projectView, providerConnections, showRecentlyUsedProjects, sorted, special } from "../../stores"
+    import { activePopup, activeProject, activeRename, contentProviderData, dictionary, drawer, editingProjectTemplate, folders, openedFolders, pcoPlansWithUpdates, projects, projectTemplates, projectView, providerConnections, showRecentlyUsedProjects, sorted, special } from "../../stores"
     import { translateText } from "../../utils/language"
     import { getAccess } from "../../utils/profile"
     import { exportProject } from "../export/project"
@@ -369,10 +369,9 @@
 
 <svelte:window on:keydown={checkInput} on:keydown|capture={handleKeydown} on:mousedown={mousedown} on:dragenter={dragStart} on:dragstart={dragStart} on:dragend={dragEnd} on:drop={dragEnd} on:mouseup={dragEnd} />
 
-<div class="main" class:focusMode={$focusMode}>
+<div class="main">
     <span class="tabs">
         {#if projectActive || recentlyUsedList.length}
-            {#if !$focusMode}
                 <div class="header {recentlyUsedList.length ? '' : 'context #projectTab'}" class:shadow={listScrollY > 0} class:isScrollbarVisible class:passThrough={isDragging} data-title={translateText("remote.project: ", $dictionary) + `<b>${currentProject?.name || ""}</b>`}>
                     <div class="left context">
                         <MaterialButton style="width: 42px;height: 100%;padding: 0.3em 0.5em;" icon="back" iconSize={1.1} title="remote.projects" on:click={back} />
@@ -467,7 +466,6 @@
                         </div>
                     {/if}
                 </div>
-            {/if}
         {:else if $editingProjectTemplate}
             <div class="header {recentlyUsedList.length ? '' : 'context #projectTab'}" class:shadow={listScrollY > 0} class:isScrollbarVisible class:passThrough={isDragging} data-title={translateText("remote.project: ") + `<b>${currentProject?.name || ""}</b>`}>
                 <div class="left context">
@@ -683,7 +681,7 @@
     /* #projectsArea :global(.scroll) {
         padding-top: 33px;
     } */
-    .main:not(.focusMode) :global(.scroll .droparea) {
+    .main :global(.scroll .droparea) {
         padding-top: 30px;
     }
 

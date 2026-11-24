@@ -7,7 +7,12 @@ interface UpdateData {
     hasUpdate: boolean
 }
 
+// AMWC MediaSuite is a customized build of FreeShow: never offer FreeShow updates (they would replace this app)
+export const UPDATES_DISABLED = true
+
 export async function getUpdateData(currentVersion: string, includeBeta: boolean): Promise<UpdateData> {
+    if (UPDATES_DISABLED) return { latestVersion: currentVersion, changelog: "", hasUpdate: false }
+
     const response = await fetch("https://api.github.com/repos/ChurchApps/freeshow/releases")
     const data = await response.json()
 
@@ -27,7 +32,7 @@ export async function getUpdateData(currentVersion: string, includeBeta: boolean
 }
 
 export function checkForUpdates(currentVersion: string) {
-    if (get(isDev) || get(alertUpdates) === false) return
+    if (UPDATES_DISABLED || get(isDev) || get(alertUpdates) === false) return
     const includeBeta = currentVersion.includes("-beta") || get(special).betaVersionAlert
 
     getUpdateData(currentVersion, includeBeta)

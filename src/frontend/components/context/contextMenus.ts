@@ -31,7 +31,6 @@ export const contextMenuItems: { [key: string]: ContextMenuItem } = {
     docs: { label: "main.docs", icon: "document", external: true },
     quick_search: { label: "main.quick_search", icon: "search", shortcuts: ["Ctrl+G"] },
     quick_start_guide: { label: "guide.start", icon: "guide" },
-    focus_mode: { label: "actions.focus_mode", icon: "focus_mode", shortcuts: ["Ctrl+Shift+F"] },
     fullscreen: { label: "actions.fullscreen", icon: "fullscreen", shortcuts: ["F11"] },
     resetZoom: { label: "actions.resetZoom", icon: "reset", iconColor: "#ff6b54" },
     zoomIn: { label: "actions.zoomIn", icon: "zoomIn" },
@@ -190,6 +189,7 @@ export const contextMenuItems: { [key: string]: ContextMenuItem } = {
     effects_library_add: { label: "media.effects_library_add", icon: "effect", iconColor: "#fff1ad" },
     createSlideshow: { label: "context.create_slideshow", icon: "slide" },
     system_open: { label: "main.system_open", icon: "launch" },
+    show_in_folder: { label: "recording.show_in_folder", icon: "folder" },
     media_type: { label: "clock.type", icon: "media", items: ["type_default", "type_background", "type_foreground"] },
     type_default: { label: "example.default", icon: "autofill" },
     type_background: { label: "preview.background", icon: "type_background" },
@@ -241,7 +241,7 @@ export const contextMenuLayouts: { [key: string]: string[] } = {
     // MENU
     file: ["save", "import_more", "export_more", "SEPARATOR", "quit"],
     edit: ["undo", "redo", "history", "SEPARATOR", "cut", "copy", "paste", "delete", "SEPARATOR", "selectAll"], // , "cut"
-    view: ["focus_mode", "fullscreen"], // , "resetZoom", "zoomIn", "zoomOut"
+    view: ["fullscreen"], // , "resetZoom", "zoomIn", "zoomOut"
     help: ["quick_search", "shortcuts", "docs", "quick_start_guide", "about"],
     // MAIN
     // default: ["save", "settings", "history", "SEPARATOR", "about", "quit"],
@@ -292,6 +292,7 @@ export const contextMenuLayouts: { [key: string]: string[] } = {
     media_preview: ["create_show", "SEPARATOR", "system_open", "SEPARATOR", "close"],
     media_player_preview: ["close"],
     audio_preview: ["system_open", "SEPARATOR", "close"],
+    recording_file: ["show_in_folder"], // recordings list in the drawer recording panel
     overlay_preview: ["close"],
     // , "delete_all"
     show_media: ["GROUP_open", "play_no_filters", "SEPARATOR", "system_open"], // "play_no_audio"
@@ -354,7 +355,8 @@ export const contextMenuLayouts: { [key: string]: string[] } = {
     project_show_placeholder_template: ["GROUP_rename_only", "remove"],
     provider_item: ["GROUP_rename_only", "link_provider", "unlink_provider", "SEPARATOR", "remove", "SEPARATOR", "mark_played", "private"],
     provider_item_unlinked: ["GROUP_rename_only", "link_provider", "SEPARATOR", "remove", "SEPARATOR", "mark_played", "private"],
-    project_section: ["GROUP_recolor", "remove"],
+    project_section: ["GROUP_rename_recolor", "remove"],
+    section_title: ["GROUP_rename_only"], // section title in the center project list
     project_overlay: ["remove", "SEPARATOR", "mark_played"],
     project_effect: ["remove"],
     project_pdf: ["remove", "SEPARATOR", "mark_played"],
@@ -383,7 +385,6 @@ export const contextMenuLayouts: { [key: string]: string[] } = {
     slide: ["GROUP_edit", "slideGroups", "actions", "bind_to", "format", "remove_layers", "slide_transition", "disable", "SEPARATOR", "duplicate", "make_unique", "GROUP_slide_remove"],
     slideChild: ["GROUP_edit", "slideGroups", "actions", "bind_to", "format", "remove_layers", "slide_transition", "disable", "SEPARATOR", "duplicate", "make_unique", "GROUP_slide_remove"],
     slideFake: ["convert_to_regular"],
-    slideFocus: ["editSlideText"],
     group: ["GROUP_rename_recolor", "lock_group", "SEPARATOR", "selectAll", "SEPARATOR", "duplicate", "delete_group"],
     global_group: ["manage_groups"],
     metadata_tools: ["manage_metadata"],

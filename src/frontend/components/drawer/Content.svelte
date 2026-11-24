@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { drawerTabsData } from "../../stores"
+    import { drawerTabsData, special } from "../../stores"
     import T from "../helpers/T.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import Audio from "./audio/Audio.svelte"
@@ -19,7 +19,10 @@
     export let id: string
     export let searchValue: string
     export let firstMatch: null | string
-    $: active = $drawerTabsData[id]?.activeSubTab || null
+    $: selectedTab = $drawerTabsData[id]?.activeSubTab || null
+    // shows: search all libraries (categories) by default, or only the selected one (Settings > General)
+    $: searchAllLibraries = id === "shows" && !!searchValue.trim() && $special.searchAllLibraries !== false
+    $: active = searchAllLibraries ? "all" : selectedTab
 
     // search active warning
     let searchTab: string | null = null

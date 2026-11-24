@@ -1,7 +1,10 @@
 <script lang="ts">
+    import { isInProjectList } from "../../show/projectList/projectList"
     import { createEventDispatcher, onDestroy } from "svelte"
-    import { currentWindow, focusMode, special } from "../../../stores"
+    import { currentWindow, special } from "../../../stores"
     import YouTubePlayer from "./YouTubePlayer.svelte"
+
+    const inList = isInProjectList()
 
     export let videoData = { paused: false, muted: true, loop: false, duration: 0 }
     export let videoTime = 0
@@ -40,7 +43,7 @@
 
         loaded = true
 
-        videoData.paused = $focusMode
+        videoData.paused = inList
 
         dispatch("loaded", true)
     }

@@ -8,7 +8,7 @@ import { history } from "../components/helpers/history"
 import { getExtension, getFileName, getMediaType, removeExtension } from "../components/helpers/media"
 import { checkName } from "../components/helpers/show"
 import { sendMain } from "../IPC/main"
-import { actions as actionsStores, activePage, activePopup, activeProject, activeShow, alertMessage, categories as categoriesStore, editingProjectTemplate, effects as effectsStores, focusMode, folders, media as mediaStores, overlays as overlayStores, projects, projectTemplates, projectView, recentFiles, variables as variablesStore } from "../stores"
+import { actions as actionsStores, activePage, activePopup, activeProject, activeShow, alertMessage, categories as categoriesStore, editingProjectTemplate, effects as effectsStores, folders, media as mediaStores, overlays as overlayStores, projects, projectTemplates, projectView, recentFiles, variables as variablesStore } from "../stores"
 import { newToast } from "../utils/common"
 import { translateText } from "../utils/language"
 import { confirmCustom } from "../utils/popup"
@@ -159,8 +159,6 @@ export function addProjectItem(data: ProjectShowRef) {
 
     const project = { key: "shows", data: [...projectShows, data] }
     history({ id: "UPDATE", newData: project, oldData: { id: projectId }, location: { page: "show", id: isTemplate ? "project_template" : "project_ref" } })
-
-    if (get(focusMode)) return
 
     // open project item
     activePage.set("show")

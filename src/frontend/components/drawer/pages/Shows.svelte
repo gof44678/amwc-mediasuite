@@ -1,10 +1,9 @@
 <script lang="ts">
-    import { onMount } from "svelte"
     // import VirtualList from "@sveltejs/svelte-virtual-list"
     // import VirtualList from "./VirtualList2.svelte"
     import type { ShowList } from "../../../../types/Show"
     import { ShowObj } from "../../../classes/Show"
-    import { activeEdit, activeFocus, activePopup, activeProfile, activeProject, activeShow, activeTagFilter, categories, drawer, focusedArea, focusMode, labelsDisabled, shows, sorted, sortedShowsList } from "../../../stores"
+    import { activeEdit, activePopup, activeProfile, activeProject, activeShow, activeTagFilter, categories, drawer, focusedArea, labelsDisabled, shows, sorted, sortedShowsList } from "../../../stores"
     import { translateText } from "../../../utils/language"
     import { getAccess } from "../../../utils/profile"
     import { formatSearch, showSearch } from "../../../utils/search"
@@ -168,8 +167,7 @@
         }
 
         if (id) {
-            if ($focusMode) activeFocus.set({ id, type: "show" })
-            else activeShow.set({ id, type: "show" })
+            activeShow.set({ id, type: "show" })
         }
     }
 
@@ -230,15 +228,15 @@
         })
     }
 
+    // track focus of the library search input (in the left panel, can be re-created)
     let activeIsSearch = true
-    onMount(() => {
-        const searchInput = document.querySelector(".drawer")?.querySelector(".search")
-        searchInput?.addEventListener("focus", () => (activeIsSearch = true))
-        searchInput?.addEventListener("blur", () => (activeIsSearch = false))
-    })
+    function searchFocusChange(e: FocusEvent) {
+        if (!(e.target as HTMLElement | null)?.closest?.(".drawer_search")) return
+        activeIsSearch = e.type === "focusin"
+    }
 </script>
 
-<svelte:window on:keydown={keydown} />
+<svelte:window on:keydown={keydown} on:focusin={searchFocusChange} on:focusout={searchFocusChange} />
 
 <Autoscroll style="overflow-y: auto;flex: 1;">
     <!-- bind:this={listElem} -->

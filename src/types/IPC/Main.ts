@@ -12,6 +12,7 @@ import type { AIProviderId, AiSetupOptions, EngineStatus } from "../ai/Ai"
 import type { SttEngineOptions } from "../ai/AiSettings"
 import type { ErrorLog, FileFolder, LessonsData, LyricSearchResult, MainFilePaths, Media, MediaCodecInfo, OS, SpotifyState, Subtitle } from "../Main"
 import type { Output } from "../Output"
+import type { ExternalAppStatus, RecordingFile, RecordingStartRequest, RecordingStartResult, RecordingStopResult } from "../Recording"
 import type { Folders, Projects } from "../Projects"
 import type { Dictionary, Resolution, Themes } from "../Settings"
 import type { Overlays, Show, Shows, Templates, TrimmedShows } from "../Show"
@@ -91,6 +92,12 @@ export enum Main {
     GET_WINDOWS = "GET_WINDOWS",
     GET_DISPLAYS = "GET_DISPLAYS",
     GET_GRAPHICS_DEVICES = "GET_GRAPHICS_DEVICES",
+    // RECORDING APPS
+    RECORDING_START = "RECORDING_START",
+    RECORDING_DATA = "RECORDING_DATA",
+    RECORDING_STOP = "RECORDING_STOP",
+    LIST_RECORDINGS = "LIST_RECORDINGS",
+    OBS_APP = "OBS_APP",
     OUTPUT = "OUTPUT",
     DOES_MEDIA_EXIST = "DOES_MEDIA_EXIST",
     GET_THUMBNAIL = "GET_THUMBNAIL",
@@ -218,6 +225,11 @@ export interface MainSendPayloads {
     [Main.UPDATE_DATA_PATH]: { newPath: string; oldPath: string }
     [Main.LOG_ERROR]: ErrorLog
     [Main.OPEN_FOLDER_PATH]: string
+    [Main.RECORDING_START]: RecordingStartRequest
+    [Main.RECORDING_DATA]: { id: string; chunk: ArrayBuffer }
+    [Main.RECORDING_STOP]: { id: string }
+    [Main.LIST_RECORDINGS]: { folder: string; extensions: string[]; limit?: number }
+    [Main.OBS_APP]: "status" | "launch"
     [Main.GET_STORE_VALUE]: { file: "config" | keyof typeof _store; key: string }
     [Main.SET_STORE_VALUE]: { file: "config" | keyof typeof _store; key: string; value: any }
     [Main.DELETE_SHOWS]: { shows: { id: string; name: string }[] }
@@ -364,6 +376,10 @@ export interface MainReturnPayloads {
     [Main.FULL_SHOWS_LIST]: string[]
     [Main.GET_SCREENS]: Promise<{ name: string; id: string }[]>
     [Main.GET_GRAPHICS_DEVICES]: Promise<{ value: string; label: string }[]>
+    [Main.RECORDING_START]: RecordingStartResult
+    [Main.RECORDING_STOP]: Promise<RecordingStopResult>
+    [Main.LIST_RECORDINGS]: Promise<RecordingFile[]>
+    [Main.OBS_APP]: Promise<ExternalAppStatus>
     [Main.GET_WINDOWS]: Promise<{ name: string; id: string }[]>
     [Main.DOES_MEDIA_EXIST]: Promise<{ path: string; exists: boolean; creationTime?: number }>
     [Main.GET_THUMBNAIL]: Promise<{ output: string; input: string; size: number }>

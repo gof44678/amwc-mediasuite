@@ -1974,7 +1974,7 @@ function fixHTMLTags(items: Item[]) {
     return items
 }
 
-function getScriptureTemplateId() {
+export function getScriptureTemplateId() {
     const scriptureTemplate = get(scriptureSettings).template || "scripture"
 
     const onlyOneNormalOutput = getAllNormalOutputs().length === 1

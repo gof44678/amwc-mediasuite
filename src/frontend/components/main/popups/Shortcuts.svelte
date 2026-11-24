@@ -40,7 +40,6 @@
 
         shift: "SEPARATOR",
 
-        "actions.focus_mode": `${ctrl} + shift + f`,
         // "new.show": `${ctrl} + shift + n`, // normally Ctrl+n
         "show.change_view": `${ctrl} + shift + v`,
 

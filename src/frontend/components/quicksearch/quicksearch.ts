@@ -18,7 +18,6 @@ import {
     disabledServers,
     drawerTabsData,
     editMode,
-    focusMode,
     folders,
     groups,
     mediaFolders,
@@ -512,7 +511,6 @@ const triggerActions = {
         activeShow.set(showRef)
 
         activePage.set("show")
-        if (get(focusMode)) focusMode.set(false)
     }
 }
 
@@ -524,7 +522,6 @@ export function selectQuicksearchValue(value: QuickSearchValue, control: boolean
         return
     }
 
-    if (get(focusMode) && value.id !== "focus_mode") focusMode.set(false)
     quickSearchActive.set(false)
 
     triggerActions[value.type](value.id, value.data, control)
@@ -598,7 +595,6 @@ const menubarItems = [
     { id: "shortcuts", name: "popup.shortcuts", icon: "shortcut", aliases: ["-Keyboard"] },
     { id: "about", name: "popup.about", icon: "info", aliases: ["-Report", "-Bug", "-Issue", "-Contact", "-Email", "-Translate", "-Donate"] },
 
-    { id: "focus_mode", name: "actions.focus_mode", icon: "focus_mode" },
     { id: "fullscreen", name: "actions.fullscreen", icon: "fullscreen" }
 ]
 

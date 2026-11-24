@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte"
     import type { TabsObj } from "../../../types/Tabs"
-    import { activeEdit, activePopup, activeShow, cloudUsers, drawer, drawerOpenedInEdit, editMode, focusMode, refreshEditSlide, showsCache, slideNotesActive, special } from "../../stores"
+    import { activeEdit, activePopup, activeShow, cloudUsers, drawer, drawerOpenedInEdit, editMode, refreshEditSlide, showsCache, slideNotesActive, special } from "../../stores"
     import { isActiveShowInUseByCloudUser } from "../../utils/cloudSync"
     import { getAccess } from "../../utils/profile"
     import Icon from "../helpers/Icon.svelte"
@@ -115,17 +115,15 @@
                 </div>
             {/if}
 
-            {#if !$focusMode}
-                <Tabs tabs={editTabs} bind:active={$editMode} />
-            {/if}
+            <Tabs tabs={editTabs} bind:active={$editMode} />
 
             <div class="content">
-                {#if $editMode === "text_edit" && !$focusMode}
+                {#if $editMode === "text_edit"}
                     <TextEditor currentShow={$showsCache[$activeShow?.id || ""]} />
                 {:else}
                     <SlideEditor />
 
-                    {#if $editMode === "default" && !$slideNotesActive && !$special.slideTimelineActive && !$focusMode}
+                    {#if $editMode === "default" && !$slideNotesActive && !$special.slideTimelineActive}
                         <ItemAddMenu {isLocked} />
                     {/if}
                 {/if}

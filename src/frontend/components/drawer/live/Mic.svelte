@@ -3,7 +3,7 @@
     import { Main } from "../../../../types/IPC/Main"
     import { AudioMicrophone } from "../../../audio/audioMicrophone"
     import { sendMain } from "../../../IPC/main"
-    import { activeFocus, activeShow, focusMode, playingAudio } from "../../../stores"
+    import { activeShow, playingAudio } from "../../../stores"
     import Icon from "../../helpers/Icon.svelte"
     import Button from "../../inputs/Button.svelte"
 
@@ -89,8 +89,7 @@
         on:dblclick={(e) => {
             if (e.ctrlKey || e.metaKey) return
 
-            if ($focusMode) activeFocus.set({ id: mic.id, type: "audio" })
-            else activeShow.set({ id: mic.id, name: mic.name, type: "audio", data: { isMic: true } })
+            activeShow.set({ id: mic.id, name: mic.name, type: "audio", data: { isMic: true } })
         }}
     >
         <span style="display: flex;gap: 5px;flex: 3;align-items: center;">

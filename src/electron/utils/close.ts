@@ -1,4 +1,5 @@
 import { app, ipcMain, powerSaveBlocker } from "electron"
+import { finalizeAllRecordings } from "../recording/nativeRecorder"
 import { mainWindow, powerSaveBlockerId, resetMainWindow } from ".."
 import { Main } from "../../types/IPC/Main"
 import { ToMain } from "../../types/IPC/ToMain"
@@ -35,6 +36,9 @@ export async function exitApp() {
     dialogClose = false
 
     SpeechToText.stop()
+
+    // keep any service recording in progress (saved as WAV)
+    finalizeAllRecordings()
 
     RtmpStreamer.stopAll()
     await OutputHelper.Lifecycle.closeAllOutputs()

@@ -12,6 +12,13 @@ export function applyCommandLineSwitches() {
     // Prevent Chromium from suspending muted background media in offscreen capture windows
     app.commandLine.appendSwitch("disable-background-media-suspend")
 
+    // macOS: render in standard (SDR sRGB) color. Otherwise Chromium can ask macOS for wide-gamut/HDR
+    // output on HDR-capable displays when an output window is shown, which changes the signal format and
+    // makes some TVs/HDMI splitters drop the signal and re-sync. Enabled unless turned off in settings.
+    if (process.platform === "darwin" && config.get("standardColorOutput") !== false) {
+        app.commandLine.appendSwitch("force-color-profile", "srgb")
+    }
+
     if (process.platform === "linux") applyLinuxSwitches()
 }
 

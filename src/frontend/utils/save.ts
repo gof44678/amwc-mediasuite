@@ -409,6 +409,12 @@ export function unsavedUpdater() {
 }
 
 const customSavedListener = {
+    // only settings changes (e.g. a new password) need saving, not the connection state
+    obsData: (data: { connected?: boolean }) => {
+        if (!data) return data
+        delete data.connected
+        return data
+    },
     showsCache: (data: Shows) => {
         if (!data) return data
         Object.keys(data).forEach((id) => {
@@ -517,7 +523,7 @@ const saveList: { [key in SaveList]: any } = {
     customMetadata: null,
     contentProviderData,
     providerItemLinks,
-    obsData: null,
+    obsData,
     effects,
     audioRouting,
     deletedDefaults: null,

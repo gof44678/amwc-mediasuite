@@ -30,7 +30,6 @@ import {
     dynamicValueData,
     effects,
     events,
-    focusMode,
     globalRegexes,
     groups,
     livePrepare,
@@ -382,7 +381,7 @@ const receiveCLOUD = {
         }
 
         // reload shows cache (because there could be some changes)
-        if (!get(focusMode)) showsCache.set({})
+        showsCache.set({})
         activeShow.set(null)
 
         // show completed toast

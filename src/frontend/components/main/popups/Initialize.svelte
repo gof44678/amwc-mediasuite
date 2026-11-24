@@ -2,9 +2,10 @@
     import { onMount } from "svelte"
     import { Main } from "../../../../types/IPC/Main"
     import { requestMain, sendMain } from "../../../IPC/main"
-    import { activePopup, dataPath, dictionary, guideActive, language, popupData, timeFormat } from "../../../stores"
+    import { activePopup, dataPath, dictionary, guideActive, language, popupData, special, timeFormat } from "../../../stores"
     import { createData } from "../../../utils/createData"
     import { getLanguageList, setLanguage, translateText } from "../../../utils/language"
+    import { getDefaultRecordingFolder } from "../../drawer/info/recording"
     import Icon from "../../helpers/Icon.svelte"
     import T from "../../helpers/T.svelte"
     import HRule from "../../input/HRule.svelte"
@@ -48,6 +49,12 @@
         sendMain(Main.UPDATE_DATA_PATH, { newPath, oldPath })
         dataPath.set(newPath)
     }
+
+    // audio recordings are saved here, can be changed later in Settings > Connection
+    $: recordingFolder = $special.recordingFolder || getDefaultRecordingFolder($dataPath)
+    function updateRecordingFolder(e: any) {
+        special.update((a) => ({ ...a, recordingFolder: e.detail }))
+    }
 </script>
 
 <MaterialButton style="inset-inline-end: 0;" class="popup-options" icon="import" iconSize={1.3} title="setup.restore_data" on:click={restore} white />
@@ -66,6 +73,7 @@
     </InputRow>
 
     <MaterialFolderPicker PICK_ID="DATA_SHOWS" label={translateText("settings.data_location", $dictionary)} value={$dataPath} on:change={updateDataPath} openButton={false} />
+    <MaterialFolderPicker PICK_ID="RECORDING_FOLDER" label={translateText("recording.folder", $dictionary)} value={recordingFolder} on:change={updateRecordingFolder} openButton={false} />
 
     <MaterialButton variant="outlined" class="start" style="font-size: 1.8em;padding: 15px;margin-top: 20px;" on:click={create} white>
         <Icon id="check" size={2.5} />

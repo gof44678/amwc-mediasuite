@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { activeProject, activeShow, autoOpenedTimeline, outLocked, projects, resized, showsCache, special, templateApplied } from "../../stores"
+    import { activeProject, activeShow, autoOpenedTimeline, editingProjectTemplate, outLocked, projects, resized, showsCache, special, templateApplied } from "../../stores"
     import { DEFAULT_WIDTH } from "../../utils/common"
     import Capture from "../drawer/live/Capture.svelte"
     import NdiStream from "../drawer/live/NDIStream.svelte"
@@ -19,6 +19,7 @@
     import PdfPreview from "./pdf/PdfPreview.svelte"
     import ProjectShowPlaceholder from "./placeholder/ProjectShowPlaceholder.svelte"
     import PowerPointPreview from "./ppt/PowerPointPreview.svelte"
+    import ProjectList from "./projectList/ProjectList.svelte"
     import Section from "./Section.svelte"
     import ShowNotes from "./ShowNotes.svelte"
     import Slides from "./Slides.svelte"
@@ -29,6 +30,11 @@
     $: if (show?.id) createGlobalTimerFromLocalTimer(show?.id)
 
     $: position = $projects[$activeProject || ""]?.shows?.findIndex((a) => a.id === show?.id)
+
+    // the active project is shown as one scrollable list of all its items,
+    // unless an item from outside the project (e.g. from the drawer) is opened
+    $: projectItems = $projects[$activeProject || ""]?.shows
+    $: showProjectList = !$editingProjectTemplate && !!projectItems?.length && (!show || (show.index !== undefined && projectItems[show.index]?.id === show.id))
 
     // TIMELINE
 
@@ -62,7 +68,12 @@
 
 <div class="double">
     <div id="showArea" class="main" class:highlight={$templateApplied}>
-        {#if show}
+        {#if showProjectList}
+            <ProjectList />
+            {#if show && (show.type || "show") === "show"}
+                <Layouts />
+            {/if}
+        {:else if show}
             {#if show.type === "video" || show.type === "image" || show.type === "player"}
                 <MediaPreview />
             {:else if show.type === "audio"}
@@ -131,7 +142,8 @@
     </div>
 
     {#if show && (show.type || "show") === "show"}
-        <ShowNotes />
+        <!-- the project list already shows each show's notes inline -->
+        <ShowNotes editorOnly={showProjectList} />
 
         <!-- || $showsCache[show.id || ""]?.layouts[$showsCache[show.id || ""]?.settings?.activeLayout || ""]?.timeline?.actions?.length -->
         {#if $special.timelineActive}

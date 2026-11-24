@@ -15,9 +15,10 @@ export const defaultThemes: { [key: string]: Themes } = {
             "primary-darkest": "#12121c",
             text: "#f0f0ff",
             textInvert: "#131313",
-            "secondary-text": "#f0f0ff",
-            secondary: "#F0008C",
-            "secondary-opacity": "rgba(240, 0, 140, 0.5)",
+            // Al-Masih Worship Center colors
+            "secondary-text": "#0e330a",
+            secondary: "#F9F4AA",
+            "secondary-opacity": "rgba(249, 244, 170, 0.5)",
             hover: "rgb(255 255 255 / 0.05)",
             focus: "rgb(255 255 255 / 0.1)"
         }

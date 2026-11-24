@@ -183,7 +183,9 @@ export function updateSettings(data: any) {
         // update colors (pre 0.9.2 or 1.4.9)
         const pre092 = currentTheme.colors.secondary?.toLowerCase() === "#e6349c"
         const pre149 = currentTheme.colors.primary?.toLowerCase() === "#292c36"
-        if (data.theme === "default" && (pre092 || pre149)) {
+        // FreeShow pink -> Al-Masih colors
+        const oldPink = currentTheme.colors.secondary?.toLowerCase() === "#f0008c"
+        if (data.theme === "default" && (pre092 || pre149 || oldPink)) {
             themes.update((a) => {
                 a.default = clone(defaultThemes.default)
                 currentTheme = a.default
@@ -347,6 +349,8 @@ const updateList: { [key in SaveListSettings | SaveListSyncedSettings]: any } = 
             delete v[id].out
             if (v[id].webrtcData?.streaming) v[id].webrtcData.streaming = false
             if (v[id].rtmpData?.streaming) v[id].rtmpData.streaming = false
+            // old default output color (FreeShow pink) -> Al-Masih yellow
+            if (typeof v[id].color === "string" && v[id].color.toLowerCase() === "#f0008c") v[id].color = "#F9F4AA"
         })
         migrateOutputsRtmp(v)
         outputs.set(v)

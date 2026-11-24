@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Output } from "../../../../types/Output"
     import type { LayoutRef } from "../../../../types/Show"
-    import { activeFocus, activeShow, focusMode, outLocked, outputs, playingVideoState, presentationData, showsCache } from "../../../stores"
+    import { activeShow, outLocked, outputs, playingVideoState, presentationData, showsCache } from "../../../stores"
     import { triggerClickOnEnterSpace } from "../../../utils/clickable"
     import { translateText } from "../../../utils/language"
     import Icon from "../../helpers/Icon.svelte"
@@ -33,8 +33,7 @@
             })
         }
 
-        if ($focusMode) activeFocus.set({ id: slide?.id, type: slide?.type || "show" })
-        else activeShow.set({ id: slide?.id, type: slide?.type || "show" })
+        activeShow.set({ id: slide?.id, type: slide?.type || "show" })
     }
 
     $: currentIndex = slide?.type === "ppt" ? $presentationData.stat?.position : (slide?.page || slide?.index || 0) + 1

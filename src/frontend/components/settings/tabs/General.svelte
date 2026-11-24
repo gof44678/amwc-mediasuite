@@ -56,5 +56,20 @@
 <MaterialToggleSwitch label="settings.slide_number_keys" checked={$special.numberKeys} defaultValue={false} on:change={(e) => updateSpecial(e.detail, "numberKeys")} />
 <MaterialToggleSwitch label="settings.auto_shortcut_first_letter" checked={$special.autoLetterShortcut} defaultValue={false} on:change={(e) => updateSpecial(e.detail, "autoLetterShortcut")} />
 
+<!-- SEARCH -->
+
+<Title label="main.search" icon="search" />
+
+<MaterialDropdown
+    label="settings.library_search_scope"
+    value={$special.searchAllLibraries === false ? "selected" : "all"}
+    defaultValue="all"
+    options={[
+        { value: "all", label: translateText("settings.search_all_libraries", $dictionary) },
+        { value: "selected", label: translateText("settings.search_selected_library", $dictionary) }
+    ]}
+    on:change={(e) => updateSpecial(e.detail === "all", "searchAllLibraries", true)}
+/>
+
 <!-- when disabled: no ./F2 to clear, F5 clears slide timer instead of next slide, no PageUp/PageDown/Home/End for slide navigation -->
 <!-- <Checkbox checked={$special.disablePresenterControllerKeys} on:change={(e) => updateSpecial(e.target.checked, "disablePresenterControllerKeys")} /> -->

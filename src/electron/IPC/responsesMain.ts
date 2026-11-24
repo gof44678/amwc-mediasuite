@@ -29,6 +29,8 @@ import { _store, appDataPath, config, createStores, getStore, getStoreValue, set
 import { captureSlide, doesMediaExist, getThumbnail, getThumbnailFolderPath, pdfToImage, saveImage } from "../data/thumbnails"
 import { OutputHelper } from "../output/OutputHelper"
 import { pptToPdf } from "../output/ppt/pptToPdf"
+import { obsAppRequest } from "../recording/externalApps"
+import { listRecordings, startRecording, stopRecording, writeRecordingData } from "../recording/nativeRecorder"
 import { getPresentationApplications, presentationControl, startSlideshow } from "../output/ppt/presentation"
 import { closeServers, startServers, updateServerData } from "../servers"
 import { detectEncoders, setRtmpEncoderSetting } from "../streaming/encoderDetection"
@@ -121,6 +123,12 @@ export const mainResponses: MainResponses = {
     [Main.GET_WINDOWS]: () => getScreens("window"),
     [Main.GET_DISPLAYS]: () => screen.getAllDisplays(),
     [Main.GET_GRAPHICS_DEVICES]: async () => await listGraphicsDevices(),
+    // RECORDING APPS
+    [Main.RECORDING_START]: (data) => startRecording(data),
+    [Main.RECORDING_DATA]: (data) => writeRecordingData(data),
+    [Main.RECORDING_STOP]: async (data) => await stopRecording(data),
+    [Main.LIST_RECORDINGS]: async (data) => await listRecordings(data),
+    [Main.OBS_APP]: async (action) => await obsAppRequest(action),
     [Main.OUTPUT]: (_, e) => (e.sender.id === getMainWindow()?.webContents.id ? "false" : "true"),
     // MEDIA
     [Main.DOES_MEDIA_EXIST]: (data) => doesMediaExist(data),

@@ -1,5 +1,8 @@
 extends: config/building/electron-builder.yaml
 
+# local builds: no code signing or Apple notarization (those need FreeShow's own certificates/accounts)
+afterSign: null
+
 win:
     azureSignOptions: null
 

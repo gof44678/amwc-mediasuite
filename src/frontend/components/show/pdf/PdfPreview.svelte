@@ -1,9 +1,10 @@
 <script lang="ts">
+    import { isInProjectList } from "../projectList/projectList"
     import { getDocument, GlobalWorkerOptions, type PDFDocumentLoadingTask } from "pdfjs-dist"
     import { onDestroy, onMount } from "svelte"
     import { Main } from "../../../../types/IPC/Main"
     import { sendMain } from "../../../IPC/main"
-    import { activePopup, activeProject, focusMode, labelsDisabled, outLocked, outputs, pdfImports, popupData, projects, slidesOptions, styles } from "../../../stores"
+    import { activePopup, activeProject, labelsDisabled, outLocked, outputs, pdfImports, popupData, projects, slidesOptions, styles } from "../../../stores"
     import { triggerClickOnEnterSpace } from "../../../utils/clickable"
     import { newToast, wait } from "../../../utils/common"
     import { translateText } from "../../../utils/language"
@@ -19,6 +20,8 @@
 
     export let show
     export let index: number
+
+    const inList = isInProjectList()
 
     let data: { timer?: number } | undefined
     $: data = $projects[$activeProject || ""]?.shows?.[index]?.data
@@ -223,7 +226,7 @@
     {/if}
 </div>
 
-{#if !$focusMode}
+{#if !inList}
     <!-- <FloatingInputs side="left">
     <span style="min-width: 60px;display: flex;align-items: center;justify-content: center;opacity: 0.8;">PDF</span>
 </FloatingInputs> -->

@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { SettingsTabs } from "../../../types/Tabs"
-    import { activePage, activeProfile, focusMode, profiles, settingsTab } from "../../stores"
+    import { activeProfile, profiles, settingsTab } from "../../stores"
     import { settingsTabs } from "../../values/tabs"
     import { clone } from "../helpers/array"
     import Icon from "../helpers/Icon.svelte"
@@ -39,13 +39,6 @@
 </script>
 
 <svelte:window on:keydown={keydown} />
-
-{#if $focusMode}
-    <Button on:click={() => activePage.set("show")} center dark>
-        <Icon id="back" right />
-        <T id="actions.back" />
-    </Button>
-{/if}
 
 <div class="main">
     {#each activeTabs as tab}

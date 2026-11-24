@@ -9,7 +9,6 @@ import { AudioAnalyser } from "../../audio/audioAnalyser"
 import { requestMain, sendMain } from "../../IPC/main"
 import {
     actions,
-    activeFocus,
     activeProject,
     activeRename,
     activeScenes,
@@ -23,7 +22,6 @@ import {
     customMessageCredits,
     disabledServers,
     effects,
-    focusMode,
     lockedOverlays,
     media,
     outLocked,
@@ -195,7 +193,7 @@ export function setOutput(type: string, data: any, toggle = false, outputId = ""
         }
 
         // store project index so we can use it for dynamic values (in case there are multiple of the same project item)
-        const active = get(focusMode) ? get(activeFocus) : get(activeShow)
+        const active = get(activeShow)
         if (active?.id === data.id && active?.index !== undefined) {
             data.projectIndex = active.index
         }
@@ -1143,7 +1141,7 @@ export const defaultOutput: Output = {
     enabled: true,
     active: true,
     name: "Output",
-    color: "#F0008C",
+    color: "#F9F4AA",
     bounds: { x: 0, y: 0, width: 1920, height: 1080 }, // x: 1920 ?
     screen: null
 }

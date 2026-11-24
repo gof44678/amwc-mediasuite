@@ -24,7 +24,6 @@ import { getTextLines } from "../edit/scripts/textStyle"
 import { clearBackground, clearOverlays, clearTimers } from "../output/clear"
 import {
     activeEdit,
-    activeFocus,
     activeInteractions,
     activePage,
     activeProject,
@@ -37,7 +36,6 @@ import {
     dictionary,
     dynamicValueData,
     editingProjectTemplate,
-    focusMode,
     interactions,
     media,
     outLocked,
@@ -101,13 +99,13 @@ export function checkInput(e: any) {
 
 export function selectProjectShow(select: number | "next" | "previous") {
     const items = get(projects)[get(activeProject) || ""]?.shows || []
-    const index: null | number = (get(focusMode) ? get(activeFocus).index : get(activeShow)?.index) ?? null
+    const index: null | number = get(activeShow)?.index ?? null
     const newIndex: number | null = !isNaN((select as any) || 0) ? Number(select || 0) : getProjectIndex[select](index, items)
 
     if (newIndex === null || !items[newIndex]) return
 
     // show
-    if (!get(focusMode) && (items[newIndex].type || "show") === "show") {
+    if ((items[newIndex].type || "show") === "show") {
         // async waiting for show to load
         setTimeout(async () => {
             // preload show (so the layout can be changed)
@@ -117,7 +115,6 @@ export function selectProjectShow(select: number | "next" | "previous") {
     }
 
     // set active show in project list
-    if (get(focusMode)) activeFocus.set({ id: items[newIndex].id, index: newIndex, type: items[newIndex].type })
     else activeShow.set({ ...items[newIndex], index: newIndex })
 }
 
@@ -126,7 +123,7 @@ export function swichProjectItem(pos: number, id: string) {
     const projectId = isTemplate ? get(editingProjectTemplate) : get(activeProject)
     const store = isTemplate ? projectTemplates : projects
 
-    if (!get(showsCache)[id]?.layouts || !get(store)[projectId!]?.shows?.[pos] || get(focusMode)) return
+    if (!get(showsCache)[id]?.layouts || !get(store)[projectId!]?.shows?.[pos]) return
     let projectLayout: string = get(store)[projectId!].shows[pos].layout || ""
 
     // set active layout from project if it exists
@@ -280,7 +277,7 @@ export function randomSlide() {
 
     const currentOutput = getFirstActiveOutput()
     const slide = currentOutput?.out?.slide || null
-    const currentShow = get(focusMode) ? get(activeFocus) : get(activeShow)
+    const currentShow = get(activeShow)
     const showId = slide?.id || currentShow?.id
     if (!showId) return
 
@@ -1210,7 +1207,7 @@ const dynamicValues = {
         let index = projectRef?.index ?? -1
         if (index < 0) {
             // get any opened index
-            const activeItem = get(focusMode) ? get(activeFocus) : get(activeShow)
+            const activeItem = get(activeShow)
             if (typeof activeItem?.index === "number" && activeItem.index >= 0) index = activeItem.index
         }
         return (Number(index ?? -1) + 1).toString()

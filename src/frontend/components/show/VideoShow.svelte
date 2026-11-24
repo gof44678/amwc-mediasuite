@@ -1,11 +1,12 @@
 <script lang="ts">
+    import { isInProjectList } from "./projectList/projectList"
     import { onDestroy } from "svelte"
     import type { Unsubscriber } from "svelte/store"
     import { uid } from "uid"
     import { Main } from "../../../types/IPC/Main"
     import type { MediaStyle } from "../../../types/Main"
     import { requestMain, sendMain } from "../../IPC/main"
-    import { activeProject, activeRename, audioChannelsData, focusMode, media, outLocked, outputs, playingVideos, projects, videoMarkers } from "../../stores"
+    import { activeProject, activeRename, audioChannelsData, media, outLocked, outputs, playingVideos, projects, videoMarkers } from "../../stores"
     import { translateText } from "../../utils/language"
     import Icon from "../helpers/Icon.svelte"
     import T from "../helpers/T.svelte"
@@ -44,6 +45,8 @@
     $: if (type !== "player" && mediaPath && mediaData.tracks === undefined) sendMain(Main.MEDIA_TRACKS, { path: mediaPath })
 
     export let mediaStyle: MediaStyle = {}
+
+    const inList = isInProjectList()
 
     let softLoopVideo: HTMLVideoElement | null = null
     let softLoopOpacity = 0
@@ -143,7 +146,7 @@
         hasLoaded = true
         if (videoData.paused) return
 
-        if ($focusMode) {
+        if (inList) {
             // set right after loaded
             setTimeout(() => {
                 videoData.paused = true
@@ -161,7 +164,7 @@
     // player
     $: if (type === "player") playerLoad()
     function playerLoad() {
-        if (!$focusMode) return
+        if (!inList) return
 
         // timeout for loading, because if the video is not loaded in time it will start playing, but that's fine
         setTimeout(() => {
@@ -391,7 +394,7 @@
     </div>
 {/key}
 
-{#if !$focusMode}
+{#if !inList}
     {#if !playingInOutput && !manageSubtitles && !timeMarkersEnabled}
         <FloatingInputs side="left">
             <MaterialButton title={"media._loop" + (shouldLoop ? ": settings.enabled" : "")} on:click={toggleLoop}>

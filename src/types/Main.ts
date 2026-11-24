@@ -9,6 +9,7 @@ export interface Config {
     dataPath: string | null
     disableHardwareAcceleration: boolean | null
     graphicsDevice: string | null
+    standardColorOutput: boolean | null // macOS: null = enabled
     /** last GPU problem reported, so it is not repeated every launch */
     gpuHealthNotice?: string
     autoErrorReporting?: boolean

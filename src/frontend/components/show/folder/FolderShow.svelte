@@ -1,11 +1,12 @@
 <script lang="ts">
+    import { isInProjectList } from "../projectList/projectList"
     import { onMount } from "svelte"
     import { Main } from "../../../../types/IPC/Main"
     import type { ShowType } from "../../../../types/Show"
     import { clearAudio } from "../../../audio/audioFading"
     import { AudioPlayer } from "../../../audio/audioPlayer"
     import { requestMain, sendMain } from "../../../IPC/main"
-    import { activePopup, activeProject, focusMode, media, outLocked, outputs, playingAudio, popupData, projects, styles } from "../../../stores"
+    import { activePopup, activeProject, media, outLocked, outputs, playingAudio, popupData, projects, styles } from "../../../stores"
     import { translateText } from "../../../utils/language"
     import { audioExtensions, imageExtensions, videoExtensions } from "../../../values/extensions"
     import Card from "../../drawer/Card.svelte"
@@ -23,6 +24,8 @@
 
     export let path: string
     export let index: number
+
+    const inList = isInProjectList()
 
     let data: { timer?: number } | undefined
     $: data = $projects[$activeProject || ""]?.shows?.[index]?.data
@@ -124,7 +127,7 @@
     {/if}
 </div>
 
-{#if !$focusMode}
+{#if !inList}
     <FloatingInputs side="left" onlyOne>
         <MaterialButton icon="folder" on:click={() => sendMain(Main.OPEN_FOLDER_PATH, path)}>
             <T id="main.open" />

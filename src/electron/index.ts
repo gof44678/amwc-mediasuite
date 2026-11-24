@@ -3,6 +3,7 @@
 
 import type { Rectangle } from "electron"
 import { BrowserWindow, Menu, app, ipcMain, powerSaveBlocker, protocol, screen } from "electron"
+import { join } from "path"
 import { AUDIO, BLACKMAGIC, CLOUD, EXPORT, MAIN, NDI, OMT, OUTPUT, STARTUP } from "../types/Channels"
 import { Main } from "../types/IPC/Main"
 import { ToMain } from "../types/IPC/ToMain"
@@ -120,6 +121,10 @@ app.on("ready", async () => {
     setTimeout(() => logGpuStatus("t=25s"), 25_000)
     // compares the steady-state GPU regime against the user's intent, notifies on degradation
     scheduleGpuHealthCheck()
+
+    // running from source: show the app icon in the Dock (instead of the default Electron icon)
+    if (isMac && !app.isPackaged) app.dock?.setIcon(join(app.getAppPath(), "public", "icon.png"))
+
     await startApp()
     requestHeaders()
 })

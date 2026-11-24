@@ -34,12 +34,17 @@
     --primary-darkest: #12121c;
     --text: #f0f0ff;
     --textInvert: #131313;
-    --secondary: #f0008c;
-    --secondary-opacity: rgba(240, 0, 140, 0.5);
-    --secondary-text: #f0f0ff;
+    --secondary: #f9f4aa;
+    --secondary-opacity: rgba(249, 244, 170, 0.5);
+    --secondary-text: #0e330a;
     --transparent: #232530;
 
-    --accent: #90caf9;
+    --accent: #617245;
+
+    /* brand gradient (dark green > light green > light yellow) */
+    --brand-dark: #0e330a;
+    --brand-light: #617245;
+    --brand-gradient: linear-gradient(160deg, #0e330a 0%, #617245 50%, var(--secondary) 100%);
 
     --connected: #27a827;
     --disconnected: #a82727;

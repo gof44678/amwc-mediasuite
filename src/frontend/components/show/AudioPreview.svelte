@@ -1,9 +1,10 @@
 <script lang="ts">
+    import { isInProjectList } from "./projectList/projectList"
     import { onDestroy } from "svelte"
     import { AudioAnalyser } from "../../audio/audioAnalyser"
     import { clearAudio } from "../../audio/audioFading"
     import { AudioPlayer } from "../../audio/audioPlayer"
-    import { focusMode, media, outLocked, playingAudio } from "../../stores"
+    import { media, outLocked, playingAudio } from "../../stores"
     import { triggerClickOnEnterSpace } from "../../utils/clickable"
     import Icon from "../helpers/Icon.svelte"
     import { joinTime, secondsToTime } from "../helpers/time"
@@ -11,6 +12,8 @@
     import Slider from "../inputs/Slider.svelte"
 
     export let active: any
+
+    const inList = isInProjectList()
 
     $: path = active?.id || ""
     $: name = active?.name || ""
@@ -161,7 +164,7 @@
     let fullLength = false
 </script>
 
-{#if !$focusMode}
+{#if !inList}
     <!-- analyzer -->
     <canvas bind:this={canvas} />
 {/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, onMount } from "svelte"
-    import { activeEdit, activeFocus, activePage, activePopup, alertMessage, cachedShowsData, categories, focusMode, groups, lessonsLoaded, notFound, outLocked, outputs, outputSlideCache, showsCache, slidesOptions, special, templates } from "../../stores"
+    import { activeEdit, activePage, activePopup, alertMessage, cachedShowsData, categories, groups, lessonsLoaded, notFound, outLocked, outputs, outputSlideCache, showsCache, slidesOptions, special, templates } from "../../stores"
     import { hasNewerUpdate, wait } from "../../utils/common"
     import { getAccess } from "../../utils/profile"
     import { videoExtensions } from "../../values/extensions"
@@ -20,11 +20,15 @@
     import Autoscroll from "../system/Autoscroll.svelte"
     import Center from "../system/Center.svelte"
     import DropArea from "../system/DropArea.svelte"
+    import { isInProjectList } from "./projectList/projectList"
     import ShowHeader from "./ShowHeader.svelte"
 
     export let showId: string
     export let layout = ""
     export let projectIndex = -1
+
+    // rendered as one item of the scrolling project list (the list handles scrolling & headers)
+    const inList = isInProjectList()
 
     $: currentShow = $showsCache[showId]
     $: activeLayout = layout || $showsCache[showId]?.settings?.activeLayout
@@ -144,11 +148,8 @@
             updateOut(showId, index, slideRef, !e.altKey)
         })
 
-        // set to active in focus mode
-        if ($focusMode) {
-            activeFocus.set({ id: showId, index: projectIndex, type: "show" })
-            return
-        }
+        // the project list handles its own scrolling
+        if (inList) return
 
         // don't auto scroll if clicking with mouse!
         disableAutoScroll = true
@@ -445,8 +446,8 @@
         function next() {
             if (isDestroyed) return
 
-            // start small (e.g. 4) and double each step up to a max batch size of 32 (or 128 in focusMode)
-            const currentBatch = lazyLoader === 0 ? 4 : Math.min($focusMode ? 128 : 32, lazyLoader * 2)
+            // start small (e.g. 4) and double each step up to a max batch size of 32 (or 128 in the project list)
+            const currentBatch = lazyLoader === 0 ? 4 : Math.min(inList ? 128 : 32, lazyLoader * 2)
             lazyLoader += currentBatch
             if (timeout && typeof timeout !== "boolean") clearTimeout(timeout)
             timeout = null
@@ -497,11 +498,11 @@
 
 <svelte:window on:keydown={keydown} on:keyup={keyup} on:mousedown={keyup} on:blur={blurred} />
 
-<div class="main" class:padding={!$focusMode} style="display: contents;">
-    <Autoscroll class={$focusMode || isLocked ? "" : "context #shows__close"} {offset} disabled={disableAutoScroll} {shouldSkipSmooth} bind:scrollElem style="display: flex;">
+<div class="main" class:padding={!inList} style="display: contents;">
+    <Autoscroll class={inList || isLocked ? "" : "context #shows__close"} {offset} disabled={disableAutoScroll} {shouldSkipSmooth} bind:scrollElem style="display: flex;">
         <DropArea id="all_slides" selectChildren>
             <DropArea id="slides" hoverTimeout={0} selectChildren>
-                {#if !$focusMode}
+                {#if !inList}
                     <ShowHeader {showId} hideOptions={!layoutSlides?.length} />
                 {/if}
 
@@ -514,7 +515,7 @@
                         {/if}
                     </Center>
                 {:else}
-                    <div class="grid" style={$focusMode ? "" : "padding-bottom: 60px;"}>
+                    <div class="grid" style={inList ? "" : "padding-bottom: 60px;"}>
                         {#if layoutSlides.length}
                             {#each layoutSlides as slide, i}
                                 {@const currentSlide = currentShow?.slides?.[slide.id] || (slide.id === "fake_empty" ? { group: null, color: null, settings: {}, notes: "", items: [] } : undefined)}
@@ -527,7 +528,7 @@
                                     <SkeletonSlide slide={currentSlide} index={i} color={slide.color} columns={$slidesOptions.columns} active={activeSlides[i] !== undefined} on:click={(e) => slideClick(e, i)} />
                                 {/if}
                             {/each}
-                        {:else if $focusMode}
+                        {:else if inList}
                             <Center faded>
                                 <T id="empty.slides" />
                             </Center>

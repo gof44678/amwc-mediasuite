@@ -1,7 +1,11 @@
 <script lang="ts">
+    import { isInProjectList } from "../../show/projectList/projectList"
     import Player from "@vimeo/player"
     import { createEventDispatcher, onDestroy } from "svelte"
-    import { currentWindow, focusMode, theme, themes } from "../../../stores"
+    import { currentWindow, theme, themes } from "../../../stores"
+
+    const inList = isInProjectList()
+
 
     export let videoData = { paused: false, muted: true, loop: false, duration: 0 }
     export let videoTime = 0
@@ -46,7 +50,7 @@
 
         loaded = true
 
-        videoData.paused = $focusMode
+        videoData.paused = inList
         seekTo(videoTime)
         dispatch("loaded", true)
 

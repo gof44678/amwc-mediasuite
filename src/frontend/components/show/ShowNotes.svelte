@@ -1,7 +1,8 @@
 <script lang="ts">
+    import { isInProjectList } from "./projectList/projectList"
     import { Main } from "../../../types/IPC/Main"
     import { sendMain } from "../../IPC/main"
-    import { activeShow, focusMode, showNotesActive, showsCache } from "../../stores"
+    import { activeShow, showNotesActive, showsCache } from "../../stores"
     import { DEFAULT_WIDTH } from "../../utils/common"
     import { translateText } from "../../utils/language"
     import Icon from "../helpers/Icon.svelte"
@@ -12,6 +13,10 @@
 
     export let specificShowId: string | null = null
     export let layoutId: string | null = null
+    // only show the notes editor (not the inline notes preview)
+    export let editorOnly = false
+
+    const inList = isInProjectList()
 
     $: showId = specificShowId || $activeShow?.id
     $: currentShow = $showsCache[showId || ""]
@@ -62,8 +67,6 @@
             return
         }
 
-        if ($focusMode) return
-
         showNotesActive.set(true)
     }
 
@@ -71,7 +74,7 @@
     // $: if (reference === "lessons") showNotesActive.set(true)
 </script>
 
-{#if $showNotesActive && !$focusMode}
+{#if $showNotesActive && !inList}
     <Resizeable id="notes" side="bottom" defaultWidth={DEFAULT_WIDTH * 0.5} maxWidth={DEFAULT_WIDTH * 0.8} minWidth={47}>
         <div class="dark" style="display: contents;">
             <Notes on:edit={edit} value={note} autofocus />
@@ -81,7 +84,7 @@
             <Icon id={note ? "remove" : "close"} white />
         </MaterialButton>
     </Resizeable>
-{:else if note}
+{:else if note && !editorOnly}
     <span class="notes" role="none" data-title={translateText("tools.notes")} on:click={(e) => notesClick(e)}>
         <Icon id="notes" size={0.8} right white />
         <p>{@html formatLinks(note)}</p>

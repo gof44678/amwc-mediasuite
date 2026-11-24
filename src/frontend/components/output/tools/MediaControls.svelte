@@ -3,7 +3,7 @@
     import type { Unsubscriber } from "svelte/store"
     import type { Output } from "../../../../types/Output"
     import type { MediaType, ShowType } from "../../../../types/Show"
-    import { activeEdit, activeFocus, activeShow, focusMode, outLocked, playerVideos } from "../../../stores"
+    import { activeEdit, activeShow, outLocked, playerVideos } from "../../../stores"
     import { triggerClickOnEnterSpace } from "../../../utils/clickable"
     import { translateText } from "../../../utils/language"
     import Icon from "../../helpers/Icon.svelte"
@@ -94,8 +94,7 @@
             activeEdit.set({ id: path, type: "media", items: [] })
         }
 
-        if ($focusMode) activeFocus.set({ id: path, type: type as ShowType })
-        else activeShow.set({ id: path, type: type as ShowType })
+        activeShow.set({ id: path, type: type as ShowType })
     }
 
     function playPause() {

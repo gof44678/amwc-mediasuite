@@ -2,10 +2,27 @@ import { get } from "svelte/store"
 import { uid } from "uid"
 import type { Project, ProjectShowRef } from "../../../types/Projects"
 import { similarity } from "../../converters/txt"
-import { activeEdit, activeProject, activeShow, projects, projectView, saved, showRecentlyUsedProjects, shows, showsCache } from "../../stores"
+import { activeEdit, activeProject, activeShow, editingProjectTemplate, projects, projectTemplates, projectView, saved, showRecentlyUsedProjects, shows, showsCache } from "../../stores"
 import { generateScriptureShowFromReference } from "../drawer/bible/scripture"
 import { keysToID, sortByTimeNew } from "../helpers/array"
 import { history } from "../helpers/history"
+
+// rename a section in the active project (or the project template being edited)
+export function renameProjectSection(sectionId: string, name: string) {
+    const isTemplate = !!get(editingProjectTemplate)
+    const projectId = isTemplate ? get(editingProjectTemplate) : get(activeProject)
+    if (!projectId) return
+
+    const store = isTemplate ? projectTemplates : projects
+    store.update((a) => {
+        const section = a[projectId]?.shows?.find((item) => item.id === sectionId && item.type === "section")
+        if (!section || section.name === name) return a
+
+        section.name = name
+        a[projectId].modified = Date.now()
+        return a
+    })
+}
 
 export function openProject(id: string, openFirstItem: boolean = true) {
     projectView.set(false)

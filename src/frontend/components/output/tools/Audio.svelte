@@ -2,7 +2,7 @@
     import { onDestroy } from "svelte"
     import { AudioPlayer } from "../../../audio/audioPlayer"
     import { AudioPlaylist } from "../../../audio/audioPlaylist"
-    import { activeFocus, activePlaylist, activeShow, audioPlaylists, focusMode, metronome, outLocked, playingAudio, playingMetronome } from "../../../stores"
+    import { activePlaylist, activeShow, audioPlaylists, metronome, outLocked, playingAudio, playingMetronome } from "../../../stores"
     import { triggerClickOnEnterSpace } from "../../../utils/clickable"
     import { translateText } from "../../../utils/language"
     import Icon from "../../helpers/Icon.svelte"
@@ -76,8 +76,7 @@
     }
 
     function openAudio(id: string, audio: any) {
-        if ($focusMode) activeFocus.set({ id, type: "audio" })
-        else activeShow.set({ id, type: "audio", data: { isMic: audio.isMic } })
+        activeShow.set({ id, type: "audio", data: { isMic: audio.isMic } })
     }
 
     let fullLength = false
