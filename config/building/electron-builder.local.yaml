@@ -1,10 +1,11 @@
 extends: config/building/electron-builder.yaml
 
-# local builds: no code signing or Apple notarization (those need FreeShow's own certificates/accounts)
+# local builds: no Developer ID signing or Apple notarization (those need FreeShow's own certificates/accounts)
 afterSign: null
 
 win:
     azureSignOptions: null
 
 mac:
-    identity: null
+    # "-" = ad-hoc signature (no certificate needed). Apple Silicon Macs refuse to run unsigned apps ("damaged").
+    identity: "-"
