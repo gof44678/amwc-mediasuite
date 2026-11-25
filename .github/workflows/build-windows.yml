@@ -1,0 +1,36 @@
+# Builds the AMWC MediaSuite Windows installer (unsigned) on a GitHub Windows machine.
+# Start it manually: GitHub > Actions > "Build Windows installer" > Run workflow
+# The installer can be downloaded from the finished run (Artifacts).
+name: Build Windows installer
+on:
+    workflow_dispatch:
+
+jobs:
+    build_windows:
+        name: Build Windows installer
+        runs-on: windows-2022
+        # never let a stuck build use hours of Actions minutes
+        timeout-minutes: 60
+
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v5
+
+            - name: Install Node.js and NPM
+              uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build installer
+              run: npm run release:local
+
+            - name: Upload installer
+              uses: actions/upload-artifact@v4
+              with:
+                  name: AMWC-MediaSuite-Windows
+                  path: dist/*.exe
+                  if-no-files-found: error
+                  retention-days: 30
