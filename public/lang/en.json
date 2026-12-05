@@ -1416,6 +1416,7 @@
         "style_template_preview": "Use style template as slide preview",
         "full_colors": "High contrast colors",
         "next_item_on_last_slide": "Arrow left/right changes project item on first/last slide",
+        "override_category_themes": "Override to Category Themes",
         "slide_number_keys": "Play slides with number keys",
         "auto_shortcut_first_letter": "Auto shortcut to first letter in text",
         "startup_projects_list": "Show the projects list on startup",

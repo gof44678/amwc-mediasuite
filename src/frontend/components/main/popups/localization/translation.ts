@@ -6,6 +6,7 @@ import { createDoubleTemplate } from "../../../../utils/createData"
 import { getItemTextArray } from "../../../edit/scripts/textStyle"
 import { clone, sortByName } from "../../../helpers/array"
 import { history } from "../../../helpers/history"
+import { getCategoryTemplate } from "../../../helpers/show"
 import { isoLanguages } from "./isoLanguages"
 
 // https://www.npmjs.com/package/translate
@@ -124,5 +125,7 @@ export function removeTranslationFromShow(showId: string, langId = "") {
 
     history({ id: "UPDATE", newData: { key: "slides", data: slides }, oldData: { id: showId }, location: { id: "show_key", page: "show" } })
 
-    if (!langId) history({ id: "TEMPLATE", save: false, newData: { id: "default", location: { page: "none", override: "show#" + showId } } })
+    // go back from the "double" template to the category theme
+    const categoryTemplate = getCategoryTemplate(show.category)
+    if (!langId && categoryTemplate) history({ id: "TEMPLATE", save: false, newData: { id: categoryTemplate, location: { page: "none", override: "show#" + showId } } })
 }

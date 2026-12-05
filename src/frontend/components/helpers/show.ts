@@ -1,6 +1,6 @@
 import { get } from "svelte/store"
 import type { Item, Show, ShowList, Shows, Slide, TrimmedShow, TrimmedShows } from "../../../types/Show"
-import { activeEdit, activePage, activeProject, activeShow, cachedShowsData, customMetadata, dictionary, groupNumbers, groups, projects, refreshEditSlide, selected, shows, showsCache, sorted, sortedShowsList } from "../../stores"
+import { activeEdit, activePage, activeProject, activeShow, cachedShowsData, categories, customMetadata, dictionary, groupNumbers, groups, projects, refreshEditSlide, selected, shows, showsCache, sorted, sortedShowsList, special, templates } from "../../stores"
 import { translateText } from "../../utils/language"
 import { clone, keysToID, removeValues, sortByName, sortByNameAndNumber } from "./array"
 import { GetLayout } from "./get"
@@ -9,6 +9,14 @@ import { isOutputBound, resolveOutputId } from "./output"
 import { loadShows } from "./setShow"
 import { swichProjectItem } from "./showActions"
 import { _show } from "./shows"
+
+// AMWC: the template of a show category, used to override the show's own template.
+// Empty when "Override to category themes" is turned off in settings.
+export function getCategoryTemplate(categoryId: string | null | undefined) {
+    if (get(special).overrideCategoryThemes === false) return ""
+    const templateId = get(categories)[categoryId || ""]?.template || ""
+    return get(templates)[templateId] ? templateId : ""
+}
 
 // check if name exists and add number
 export function checkName(name = "", showId = "") {

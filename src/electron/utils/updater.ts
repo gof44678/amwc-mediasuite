@@ -4,7 +4,8 @@ import { isProd } from ".."
 
 // let notification: Notification | null
 
-// AMWC MediaSuite is a customized build of FreeShow: never auto-update (FreeShow's updates would replace this app)
+// AMWC MediaSuite is a customized build of FreeShow: never auto-install (FreeShow's updates would replace this app).
+// Updates are offered from its own releases repo instead, see frontend/utils/checkForUpdates.ts
 const UPDATES_DISABLED = true
 
 export default async function checkForUpdates() {

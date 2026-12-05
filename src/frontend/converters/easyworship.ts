@@ -95,7 +95,7 @@ export function convertEasyWorship(data: any) {
         show.layouts = { [layoutID]: { name: translateText("example.default"), notes: song?.description || "", slides: layout } }
         const allText = trimNameFromString(getSlidesText(slides))
         show.name = checkName(song?.title || allText || showId, showId)
-        show.settings.template = "default"
+        show.settings.template = "songs"
 
         if (allText.length) tempShows.push({ id: showId, show })
 

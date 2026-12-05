@@ -2,7 +2,7 @@ import { get } from "svelte/store"
 import { uid } from "uid"
 import type { Show } from "../../types/Show"
 import { _show } from "../components/helpers/shows"
-import { activeShow, templates } from "../stores"
+import { activeShow, categories, templates } from "../stores"
 import { translateText } from "../utils/language"
 
 export class ShowObj implements Show {
@@ -27,10 +27,12 @@ export class ShowObj implements Show {
 
     constructor(isPrivate = false, category: null | string = null, layoutId: string = uid(), created: number = new Date().getTime(), template: string | boolean = true) {
         if (template !== false) {
+            // AMWC: start with the theme of the show's category (unless a specific template is given)
+            const categoryTemplate = get(categories)[category || ""]?.template || ""
+            if (typeof template !== "string" && get(templates)[categoryTemplate]) template = categoryTemplate
             // get template from active show (if it's not default with the "Header" template)
-            if (typeof template !== "string" && get(activeShow)?.id !== "default") template = _show().get("settings.template") || null
+            else if (typeof template !== "string" && get(activeShow)?.id !== "default") template = _show().get("settings.template") || null
             else if (template === true) template = ""
-            if (!template && get(templates).default) template = "default"
         }
 
         this.name = ""

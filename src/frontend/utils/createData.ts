@@ -4,7 +4,7 @@ import type { MainFilePaths } from "../../types/Main"
 import type { Overlay, Template } from "../../types/Show"
 import { DEFAULT_ITEM_STYLE } from "../components/edit/scripts/itemHelpers"
 import { setShow } from "../components/helpers/setShow"
-import { activePopup, audioFolders, deletedDefaults, effects, folders, language, mediaFolders, outputs, overlays, projects, scriptures, serverData, shows, templates, variables } from "../stores"
+import { activePopup, audioFolders, categories, deletedDefaults, effects, folders, language, mediaFolders, outputs, overlays, projects, scriptures, serverData, shows, templates, variables } from "../stores"
 import { stageShows, templateCategories } from "./../stores"
 import { translateText } from "./language"
 import { save } from "./save"
@@ -623,16 +623,30 @@ function getDefaultTemplates() {
             }
         ]
     }
-    a.default = {
+    // AMWC: one theme per show type (assigned to the categories in setDefaultCategoryTemplates)
+    a.songs = {
         isDefault: true,
-        name: translateText("example.default"),
+        name: "Songs",
         color: null,
         category: "song",
         items: [
             {
                 style: DEFAULT_ITEM_STYLE,
-                align: "",
-                lines: [{ align: "", text: [{ value: translateText("example.default"), style: "font-size: 100px;" }] }]
+                align: "align-items:center;",
+                lines: [{ align: "text-align: center;", text: [{ value: "Songs", style: "font-size: 100px;font-weight: bold;" }] }]
+            }
+        ]
+    }
+    a.presentations = {
+        isDefault: true,
+        name: "Presentations",
+        color: null,
+        category: "presentation",
+        items: [
+            {
+                style: DEFAULT_ITEM_STYLE,
+                align: "align-items:center;",
+                lines: [{ align: "text-align: right;", text: [{ value: "Presentations", style: "font-size: 100px;" }] }]
             }
         ]
     }
@@ -1394,6 +1408,34 @@ export function getDefaultElements() {
     createDefaultTemplates()
     createDefaultOverlays()
     createDefaultEffects()
+
+    removeDefaultTemplate()
+    setDefaultCategoryTemplates()
+}
+
+// AMWC: the built-in "Default" template is replaced by the category themes (Songs, Presentations, Scripture)
+function removeDefaultTemplate() {
+    if (!get(templates).default?.isDefault) return
+    templates.update((a) => {
+        delete a.default
+        return a
+    })
+}
+
+// AMWC: every show type gets its own theme: songs, presentations & scriptures.
+// Only fills in categories that never had a template chosen, so a template picked
+// (or cleared) by the user from the category menu is kept.
+const CATEGORY_TEMPLATES: Record<string, string> = { song: "songs", presentation: "presentations", scripture: "scripture" }
+function setDefaultCategoryTemplates() {
+    const templateList = get(templates)
+    categories.update((a) => {
+        Object.entries(CATEGORY_TEMPLATES).forEach(([categoryId, templateId]) => {
+            const category = a[categoryId]
+            if (!category || category.template !== undefined || !templateList[templateId]) return
+            category.template = templateId
+        })
+        return a
+    })
 }
 
 // "message" is removed

@@ -33,6 +33,7 @@ export interface Show {
         template: null | ID
         customAction?: string // special custom trigger
         customFonts?: CustomFont[]
+        templateApplied?: string // signature of the template(s) last applied to the slides
     }
     timestamps: {
         created: number

@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onDestroy, onMount } from "svelte"
     import type { CustomFont, Item, ItemType, Slide } from "../../../../types/Show"
-    import { activeEdit, activePopup, activeShow, alertMessage, categories, media, styles as outputStyles, overlays, selected, shownTips, showsCache, special, templates, theme, themes, timers } from "../../../stores"
+    import { activeEdit, activePopup, activeShow, alertMessage, media, styles as outputStyles, overlays, selected, shownTips, showsCache, special, templates, theme, themes, timers } from "../../../stores"
     import { getNormalizedKey, isFormattingKey } from "../../../utils/shortcuts"
     import { newToast } from "../../../utils/common"
     import { clone } from "../../helpers/array"
@@ -753,18 +753,6 @@
     $: if (changes) checkChanges()
     let shownTemplateTip = false
     function checkChanges() {
-        // alert if category has template
-        if (hasLoaded && !shownTemplateTip && ($activeEdit.type || "show") === "show") {
-            const categoryId = $showsCache[$activeShow?.id || ""]?.category || ""
-            const categoryTemplate = $categories[categoryId]?.template || ""
-            if (categoryTemplate) {
-                alertMessage.set("tips.category_template")
-                activePopup.set("alert")
-                shownTemplateTip = true
-                return
-            }
-        }
-
         // alert if all outputs has style templates
         if (hasLoaded && !shownTemplateTip && $special.styleTemplatePreview !== false) {
             const outputsHasStyleTemplate = getAllEnabledOutputs().every((output) => {

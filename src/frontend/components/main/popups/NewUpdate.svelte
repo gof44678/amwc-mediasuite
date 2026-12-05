@@ -1,33 +1,23 @@
 <script lang="ts">
     import { Main } from "../../../../types/IPC/Main"
     import { sendMain } from "../../../IPC/main"
-    import { activePopup, popupData, special } from "../../../stores"
+    import { activePopup, popupData } from "../../../stores"
+    import { RELEASES_PAGE } from "../../../utils/checkForUpdates"
     import T from "../../helpers/T.svelte"
-    import HRule from "../../input/HRule.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
     import { registerPopupSubmit } from "../../../utils/popup"
 
     registerPopupSubmit(download)
 
     let changelog = ($popupData.changelog || "").replaceAll("\r\n", "<br>").replaceAll("-", "•")
-    let latestVersion = $popupData.latestVersion
 
     function download() {
-        const isBeta = latestVersion.includes("-beta")
-        sendMain(Main.URL, isBeta ? "https://github.com/ChurchApps/FreeShow/releases" : "https://freeshow.app/?download")
+        sendMain(Main.URL, $popupData.downloadUrl || RELEASES_PAGE)
 
         activePopup.set(null)
         popupData.set({})
     }
 </script>
-
-{#if $special.autoUpdates}
-    <div class="auto_update">
-        <T id="about.download_auto" />
-    </div>
-
-    <HRule title="setup.or" />
-{/if}
 
 <MaterialButton variant="contained" icon="download" on:click={download}>
     <T id="about.download_latest" />
@@ -39,11 +29,6 @@
 </div>
 
 <style>
-    .auto_update {
-        max-width: 650px;
-        font-size: 0.9em;
-    }
-
     .changelog {
         margin-top: 20px;
         max-height: 300px;

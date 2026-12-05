@@ -355,14 +355,13 @@ export const _updaters = {
         initialize: (data: any) => {
             const replacer: any = {}
 
-            // template
-            let template = _show().get("settings.template") || null
-            // TODO: set default template from settings!
-            if (!template) template = get(templates).default ? "default" : null
-            if (template) replacer.template = clone(template)
-
             // category
             if (get(drawerTabsData).shows?.activeSubTab !== "all") replacer.category = get(drawerTabsData).shows?.activeSubTab
+
+            // template (the category theme first, otherwise the one of the active show)
+            const categoryTemplate = get(categories)[replacer.category || ""]?.template || ""
+            const template = (get(templates)[categoryTemplate] ? categoryTemplate : "") || _show().get("settings.template") || null
+            if (template) replacer.template = clone(template)
 
             // name
             replacer.name = checkName(translateText("main.unnamed"))

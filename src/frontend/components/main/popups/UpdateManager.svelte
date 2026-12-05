@@ -3,7 +3,7 @@
     import { Main } from "../../../../types/IPC/Main"
     import { sendMain } from "../../../IPC/main"
     import { alertUpdates, special, version } from "../../../stores"
-    import { getUpdateData } from "../../../utils/checkForUpdates"
+    import { getUpdateData, RELEASES_PAGE } from "../../../utils/checkForUpdates"
     import Loader from "../Loader.svelte"
     import T from "../../helpers/T.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
@@ -18,6 +18,7 @@
     let latestVersion = ""
     let changelog = ""
     let hasUpdate = false
+    let downloadUrl = ""
 
     function updateSpecial(value: any, key: string) {
         special.update((a) => {
@@ -43,6 +44,7 @@
             latestVersion = updateData.latestVersion
             changelog = (updateData.changelog || "").replaceAll("\r\n", "<br>").replaceAll("-", "•")
             hasUpdate = updateData.hasUpdate
+            downloadUrl = updateData.downloadUrl
         } catch (error) {
             console.warn(error)
             hasError = true
@@ -54,14 +56,13 @@
     function downloadLatest() {
         if (!hasUpdate || !latestVersion) return
 
-        const isBeta = latestVersion.includes("-beta")
-        sendMain(Main.URL, isBeta ? "https://github.com/ChurchApps/FreeShow/releases" : "https://freeshow.app/?download")
+        sendMain(Main.URL, downloadUrl || RELEASES_PAGE)
     }
 
     onMount(checkUpdates)
 
     $: isBeta = $version.includes("-beta")
-    $: versionsMatch = !!latestVersion && $version === latestVersion
+    $: versionsMatch = !!latestVersion && !hasUpdate
 </script>
 
 <div class="settings">
@@ -71,8 +72,6 @@
             <MaterialToggleSwitch label="settings.alert_updates_beta" disabled={isBeta} checked={isBeta ? $alertUpdates : $special.betaVersionAlert} defaultValue={false} on:change={(e) => updateSpecial(e.detail, "betaVersionAlert")} />
         </div>
     </InputRow>
-
-    <MaterialToggleSwitch label="settings.auto_updates" checked={$special.autoUpdates} on:change={(e) => updateSpecial(e.detail, "autoUpdates")} />
 </div>
 
 {#if !loading && !versionsMatch && latestVersion}
@@ -90,7 +89,7 @@
 {:else if !loading && !hasError}
     <div class="versions">
         <span class="label" style="color: var(--secondary);font-weight: bold;">✓</span>
-        <span class="value">v{latestVersion}</span>
+        <span class="value">v{latestVersion || $version}</span>
     </div>
 {/if}
 

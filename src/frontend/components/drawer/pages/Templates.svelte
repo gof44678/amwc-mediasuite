@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onDestroy } from "svelte"
     import type { Template } from "../../../../types/Show"
-    import { activeEdit, activePage, activePopup, activeShow, alertMessage, categories, labelsDisabled, mediaOptions, outputs, selected, showsCache, special, styles, templateApplied, templateCategories, templates } from "../../../stores"
+    import { activeEdit, activePage, activePopup, activeShow, alertMessage, labelsDisabled, mediaOptions, outputs, selected, showsCache, special, styles, templateApplied, templateCategories, templates } from "../../../stores"
     import { translateText } from "../../../utils/language"
     import { getAccess } from "../../../utils/profile"
     import { clone, keysToID, sortByName } from "../../helpers/array"
@@ -9,7 +9,7 @@
     import Icon from "../../helpers/Icon.svelte"
     import { getFirstActiveOutput, getResolution } from "../../helpers/output"
     import { deselect } from "../../helpers/select"
-    import { getLayoutRef } from "../../helpers/show"
+    import { getCategoryTemplate, getLayoutRef } from "../../helpers/show"
     import { _show } from "../../helpers/shows"
     import T from "../../helpers/T.svelte"
     import FloatingInputs from "../../input/FloatingInputs.svelte"
@@ -159,7 +159,7 @@
 
         // alert if show category has a template
         const categoryId = $showsCache[$activeShow.id]?.category || ""
-        const categoryTemplate = $categories[categoryId]?.template || ""
+        const categoryTemplate = getCategoryTemplate(categoryId)
         if (categoryTemplate) {
             if (!alerted) {
                 alertMessage.set("tips.category_template")

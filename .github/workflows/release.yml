@@ -1,0 +1,94 @@
+# Builds the AMWC MediaSuite installers (unsigned) for Windows and macOS on GitHub machines,
+# and optionally publishes them as a release that installed apps check for updates.
+#
+# Start it manually: GitHub > Actions > "Build & release" > Run workflow
+# - Without "publish": the installers can be downloaded from the finished run (Artifacts).
+# - With "publish": a release "v<package.json version>" is created on this repo,
+#   which installed apps check for updates.
+#   Bump "version" in package.json first, or the apps won't see it as newer.
+name: Build & release
+on:
+    workflow_dispatch:
+        inputs:
+            publish:
+                description: "Publish as a new release (apps will be notified)"
+                type: boolean
+                default: false
+            notes:
+                description: "What's new (shown in the app's update popup)"
+                type: string
+                default: ""
+
+jobs:
+    build:
+        name: Build ${{ matrix.name }}
+        runs-on: ${{ matrix.os }}
+        # never let a stuck build use hours of Actions minutes
+        timeout-minutes: 60
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: Windows
+                      os: windows-2022
+                      files: |
+                          dist/*.exe
+                    - name: macOS
+                      os: macos-latest
+                      files: |
+                          dist/*.dmg
+                          dist/*.zip
+
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v5
+
+            - name: Install Node.js and NPM
+              uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build installer
+              run: npm run release:local
+
+            - name: Upload installer
+              uses: actions/upload-artifact@v4
+              with:
+                  name: AMWC-MediaSuite-${{ matrix.name }}
+                  path: ${{ matrix.files }}
+                  if-no-files-found: error
+                  retention-days: 30
+
+    publish:
+        name: Publish release
+        needs: build
+        if: ${{ inputs.publish }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v5
+
+            - name: Read version
+              id: version
+              run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+            - name: Download installers
+              uses: actions/download-artifact@v4
+              with:
+                  path: installers
+                  merge-multiple: true
+
+            - name: Publish release
+              uses: softprops/action-gh-release@v2
+              with:
+                  tag_name: v${{ steps.version.outputs.version }}
+                  name: AMWC MediaSuite ${{ steps.version.outputs.version }}
+                  body: ${{ inputs.notes }}
+                  prerelease: ${{ contains(steps.version.outputs.version, '-beta') }}
+                  fail_on_unmatched_files: true
+                  files: installers/*

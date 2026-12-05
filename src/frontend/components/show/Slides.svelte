@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, onMount } from "svelte"
-    import { activeEdit, activePage, activePopup, alertMessage, cachedShowsData, categories, groups, lessonsLoaded, notFound, outLocked, outputs, outputSlideCache, showsCache, slidesOptions, special, templates } from "../../stores"
+    import { activeEdit, activePage, activePopup, alertMessage, cachedShowsData, groups, lessonsLoaded, notFound, outLocked, outputs, outputSlideCache, showsCache, slidesOptions, special, templates } from "../../stores"
     import { hasNewerUpdate, wait } from "../../utils/common"
     import { getAccess } from "../../utils/profile"
     import { videoExtensions } from "../../values/extensions"
@@ -9,7 +9,7 @@
     import { history } from "../helpers/history"
     import { encodeFilePath, getExtension } from "../helpers/media"
     import { getActiveOutputs, refreshOut, setOutput } from "../helpers/output"
-    import { getCachedShow } from "../helpers/show"
+    import { getCachedShow, getCategoryTemplate } from "../helpers/show"
     import { checkActionTrigger, getFewestOutputLines, getFewestOutputLinesReveal, getItemWithMostLines, updateOut } from "../helpers/showActions"
     import { _show } from "../helpers/shows"
     import T from "../helpers/T.svelte"
@@ -197,13 +197,41 @@
         let createItems = false
 
         // override with category template if any
-        const categoryTemplate = $categories[currentShow?.category || ""]?.template || ""
-        if (categoryTemplate && $templates[categoryTemplate]) {
+        const categoryTemplate = getCategoryTemplate(currentShow?.category)
+        if (categoryTemplate) {
             currentTemplate = categoryTemplate
             createItems = true
         }
 
+        // AMWC: only (re)apply the template when it (or a slide/group template) is new or has been changed.
+        // Re-applying it every time the show opened overwrote formatting done in the editor.
+        if (getTemplateSignature(currentTemplate) === currentShow?.settings?.templateApplied) return
+
         history({ id: "TEMPLATE", save: false, newData: { id: currentTemplate, data: { createItems } }, location: { page: "show" } })
+
+        // signature is taken after applying, as that can set first slide templates
+        if ($showsCache[showId]) _show(showId).set({ key: "settings.templateApplied", value: getTemplateSignature(currentTemplate, $showsCache[showId]) })
+    }
+
+    function getTemplateSignature(templateId: string, show = currentShow) {
+        const ids = new Set([templateId])
+        Object.values(show?.slides || {}).forEach((slide) => {
+            if (slide?.settings?.template) ids.add(slide.settings.template)
+            const groupTemplate = slide?.globalGroup && $groups[slide.globalGroup]?.template
+            if (groupTemplate) ids.add(groupTemplate)
+        })
+
+        const content = [...ids].sort().map((id) => {
+            const template = $templates[id]
+            return [id, template?.items || null, template?.settings || null]
+        })
+        return hashString(JSON.stringify(content))
+    }
+
+    function hashString(value: string) {
+        let hash = 5381
+        for (let i = 0; i < value.length; i++) hash = ((hash << 5) + hash + value.charCodeAt(i)) | 0
+        return (hash >>> 0).toString(36)
     }
 
     $: if (showId && $special.capitalize_words) capitalizeWords()

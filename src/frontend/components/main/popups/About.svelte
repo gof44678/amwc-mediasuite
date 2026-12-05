@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { version } from "../../../stores"
+    import { activePopup, version } from "../../../stores"
+    import MaterialButton from "../../inputs/MaterialButton.svelte"
     import T from "../../helpers/T.svelte"
     import Link from "../../inputs/Link.svelte"
 
@@ -31,6 +32,8 @@
     <p style="font-size: 0.8em;margin-top: 2px;">
         <span style="opacity: 0.8;">v{$version}</span>
     </p>
+
+    <MaterialButton style="margin: 8px auto 0;" icon="download" on:click={() => activePopup.set("update_manager")}>Check for updates</MaterialButton>
 
     <!-- <p>
         <Link url="https://churchapps.org/">ChurchApps</Link>
